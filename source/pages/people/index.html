@@ -64,7 +64,8 @@ button { color: inherit; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 60px; align-items: start; }
 h1 { max-width: 760px; margin: 0; font-size: clamp(42px, 4.5vw, 64px); line-height: .98; letter-spacing: -.055em; font-weight: 720; }
 body.chi-shell-body #page-title.page-hero-title,
-body.chi-shell-body #recommendations-title.page-hero-title {
+body.chi-shell-body #recommendations-title.page-hero-title,
+body.chi-shell-body #recommendation-catalog-title.page-hero-title {
   font: 600 var(--t-page)/1.02 var(--serif) !important;
   letter-spacing: -.04em !important;
 }
@@ -189,10 +190,10 @@ body.chi-shell-body #recommendations-title.page-hero-title {
 .section-more span { font-size: 17px; line-height: 1; transition: transform .2s ease; }
 .section-more:hover span { transform: translateX(3px); }
 .section-more[hidden] { display: none; }
-.recommendation-catalog-page { padding: 34px 0 80px; }
-.catalog-back { margin-bottom: 30px; }
-.catalog-header { display: flex; justify-content: space-between; gap: 24px; align-items: end; }
-.catalog-header h1 { max-width: none; }
+.recommendation-catalog-page { padding: 36px 0 80px; }
+.catalog-back { margin-bottom: 24px; }
+.catalog-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 60px; align-items: start; }
+.catalog-header h1 { max-width: 760px; }
 .catalog-count { margin: 0 0 7px; color: var(--muted); font-size: 13px; }
 .catalog-filter-bar { margin-top: 34px; padding: 24px; border: 1px solid var(--line); background: #fff; }
 .catalog-content-grid { margin-top: 30px; }
@@ -414,7 +415,7 @@ footer a { color: var(--purple-strong); font-weight: 700; }
   .recommendation-hero-grid > *, .recommendation-section-head > * { min-width: 0; }
   .recommendation-lenses, .recommended-people-grid, .recommended-content-grid, .recommendation-filter-bar, .material-grid, .detail-body-grid, .detail-related-grid { grid-template-columns: 1fr; }
   .recommendation-section-head { align-items: start; flex-direction: column; }
-  .catalog-header { align-items: start; flex-direction: column; }
+  .catalog-header { grid-template-columns: 1fr; gap: 24px; }
   .catalog-filter-bar { padding: 18px; }
   .content-recommendation-card .recommendation-actions { grid-template-columns: 1fr; }
   .content-detail-page { width: min(100% - 28px, 1180px); }
@@ -583,12 +584,12 @@ footer a { color: var(--purple-strong); font-weight: 700; }
           <section class="recommendation-catalog-page" aria-labelledby="recommendation-catalog-title">
             <button id="backToRecommendationHome" class="detail-back catalog-back" type="button">← Back to Discover</button>
             <header class="catalog-header">
-              <div>
-                <p class="section-kicker">DISCOVER MORE</p>
-                <h1 id="recommendation-catalog-title">Papers, talks &amp; sessions</h1>
-              </div>
-              <p id="recommendationCatalogCount" class="catalog-count" aria-live="polite"></p>
+              <h1 id="recommendation-catalog-title" class="page-hero-title">Papers, talks &amp; sessions</h1>
+              <button id="editCatalogInterests" class="interest-bar" type="button" aria-haspopup="dialog" aria-label="Edit interests, 4 selected">
+                <span aria-hidden="true">◎</span><strong>Interests</strong><em id="catalogInterestCount">4</em>
+              </button>
             </header>
+            <p id="recommendationCatalogCount" class="sr-only" aria-live="polite"></p>
             <div class="recommendation-filter-bar catalog-filter-bar" aria-label="All content filters">
               <label>Research topic<select id="catalogTopic"><option>All topics</option><option>Human-AI Interaction</option><option>Accessibility</option><option>Critical Design</option><option>Learning Technologies</option><option>Social Computing</option></select></label>
               <label>Content type<select id="catalogType"><option>All types</option><option>Paper</option><option>Session</option><option>Talk</option></select></label>
@@ -1107,8 +1108,10 @@ function renderInterestSummary() {
   const count = 1 + state.interests.explore.length;
   $("#peopleInterestCount").textContent = count;
   $("#recommendationInterestCount").textContent = count;
+  $("#catalogInterestCount").textContent = count;
   $("#editInterests").setAttribute("aria-label", `Edit interests, ${count} selected`);
   $("#editRecommendationInterests").setAttribute("aria-label", `Edit interests, ${count} selected`);
+  $("#editCatalogInterests").setAttribute("aria-label", `Edit interests, ${count} selected`);
 }
 
 const interestLooseWords = {
@@ -1880,6 +1883,7 @@ $("#clearSelection").addEventListener("click", () => { state.selected.clear(); r
 $("#viewSelected").addEventListener("click", openBulkSaveDialog);
 $("#editInterests").addEventListener("click", openInterestDialog);
 $("#editRecommendationInterests").addEventListener("click", openInterestDialog);
+$("#editCatalogInterests").addEventListener("click", openInterestDialog);
 $("#closeInterestDialog").addEventListener("click", () => interestDialog.close());
 $("#interestSearchInput").addEventListener("input", renderInterestOptions);
 $("#interestSearchInput").addEventListener("keydown", event => {
