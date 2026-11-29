@@ -57,8 +57,9 @@ button { color: inherit; }
 .text-button { border: 0; background: transparent; color: var(--purple-strong); font-weight: 700; text-decoration: none; cursor: pointer; }
 .text-button span { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 4px; border-radius: 50%; color: #fff; background: var(--purple); font-size: 11px; }
 
-.hero, .directory, .recommendation-hero, .recommendation-controls, .recommendation-section, footer { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
+.hero, .directory, .recommendation-hero, .recommendation-controls, .recommendation-section, .recommendation-catalog-page, footer { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
 .hero { padding: 36px 0 20px; }
+.people-context-back { margin-bottom: 24px; }
 .eyebrow, .section-kicker, .dialog-kicker, .panel-heading span { color: var(--purple-strong); font-size: 11px; font-weight: 850; letter-spacing: .13em; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 60px; align-items: start; }
 h1 { max-width: 760px; margin: 0; font-size: clamp(42px, 4.5vw, 64px); line-height: .98; letter-spacing: -.055em; font-weight: 720; }
@@ -188,6 +189,13 @@ body.chi-shell-body #recommendations-title.page-hero-title {
 .section-more span { font-size: 17px; line-height: 1; transition: transform .2s ease; }
 .section-more:hover span { transform: translateX(3px); }
 .section-more[hidden] { display: none; }
+.recommendation-catalog-page { padding: 34px 0 80px; }
+.catalog-back { margin-bottom: 30px; }
+.catalog-header { display: flex; justify-content: space-between; gap: 24px; align-items: end; }
+.catalog-header h1 { max-width: none; }
+.catalog-count { margin: 0 0 7px; color: var(--muted); font-size: 13px; }
+.catalog-filter-bar { margin-top: 34px; padding: 24px; border: 1px solid var(--line); background: #fff; }
+.catalog-content-grid { margin-top: 30px; }
 .recommended-people-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
 .recommendation-person-card { min-height: 0; padding: 16px; }
 .recommendation-person-card .person-head { margin-top: 0; padding-right: 34px; }
@@ -398,7 +406,7 @@ footer a { color: var(--purple-strong); font-weight: 700; }
   .topbar { padding: 0 18px; }
   .topbar p { display: none; }
   .topbar-actions { margin-left: auto; }
-  .hero, .directory, .recommendation-hero, .recommendation-controls, .recommendation-section, footer { width: min(100% - 28px, 1180px); }
+  .hero, .directory, .recommendation-hero, .recommendation-controls, .recommendation-section, .recommendation-catalog-page, footer { width: min(100% - 28px, 1180px); }
   .hero { padding-top: 24px; }
   .hero-grid { grid-template-columns: 1fr; gap: 24px; }
   .recommendation-hero-grid { grid-template-columns: 1fr; gap: 26px; }
@@ -406,6 +414,8 @@ footer a { color: var(--purple-strong); font-weight: 700; }
   .recommendation-hero-grid > *, .recommendation-section-head > * { min-width: 0; }
   .recommendation-lenses, .recommended-people-grid, .recommended-content-grid, .recommendation-filter-bar, .material-grid, .detail-body-grid, .detail-related-grid { grid-template-columns: 1fr; }
   .recommendation-section-head { align-items: start; flex-direction: column; }
+  .catalog-header { align-items: start; flex-direction: column; }
+  .catalog-filter-bar { padding: 18px; }
   .content-recommendation-card .recommendation-actions { grid-template-columns: 1fr; }
   .content-detail-page { width: min(100% - 28px, 1180px); }
   .detail-hero, .research-materials, .detail-copy, .session-summary, .detail-sessions, .detail-related { padding: 24px 18px; }
@@ -448,6 +458,7 @@ footer a { color: var(--purple-strong); font-weight: 700; }
 
         <div id="peopleView">
         <section class="hero" aria-labelledby="page-title">
+          <button id="backToDiscoverFromPeople" class="detail-back people-context-back" type="button" hidden>← Back to Discover</button>
           <div class="hero-grid">
             <div>
               <h1 id="page-title" class="page-hero-title">People</h1>
@@ -553,7 +564,7 @@ footer a { color: var(--purple-strong); font-weight: 700; }
           <section class="recommendation-section recommendation-content-section" aria-labelledby="papers-sessions-title">
             <div class="recommendation-section-head">
               <div><p id="papers-sessions-title" class="section-kicker">PAPERS, TALKS & SESSIONS</p></div>
-              <button id="moreRecommendationContent" class="section-more" type="button">More <span aria-hidden="true">→</span></button>
+              <button id="moreRecommendationContent" class="section-more" type="button" aria-label="View more papers, talks and sessions">More <span aria-hidden="true">→</span></button>
             </div>
             <div id="recommendedContentGrid" class="recommended-content-grid"></div>
           </section>
@@ -566,6 +577,26 @@ footer a { color: var(--purple-strong); font-weight: 700; }
             <div id="recommendedPeopleGrid" class="recommended-people-grid"></div>
           </section>
 
+        </div>
+
+        <div id="recommendationCatalogView" hidden>
+          <section class="recommendation-catalog-page" aria-labelledby="recommendation-catalog-title">
+            <button id="backToRecommendationHome" class="detail-back catalog-back" type="button">← Back to Discover</button>
+            <header class="catalog-header">
+              <div>
+                <p class="section-kicker">DISCOVER MORE</p>
+                <h1 id="recommendation-catalog-title">Papers, talks &amp; sessions</h1>
+              </div>
+              <p id="recommendationCatalogCount" class="catalog-count" aria-live="polite"></p>
+            </header>
+            <div class="recommendation-filter-bar catalog-filter-bar" aria-label="All content filters">
+              <label>Research topic<select id="catalogTopic"><option>All topics</option><option>Human-AI Interaction</option><option>Accessibility</option><option>Critical Design</option><option>Learning Technologies</option><option>Social Computing</option></select></label>
+              <label>Content type<select id="catalogType"><option>All types</option><option>Paper</option><option>Session</option><option>Talk</option></select></label>
+              <label>Date<select id="catalogDate"><option>All dates</option><option>Mon 10 May</option><option>Tue 11 May</option><option>Wed 12 May</option></select></label>
+              <button id="clearCatalogFilters" class="secondary-button" type="button">Clear filters</button>
+            </div>
+            <div id="recommendationCatalogGrid" class="recommended-content-grid catalog-content-grid"></div>
+          </section>
         </div>
 
         <div id="contentDetailView" hidden>
@@ -1014,9 +1045,8 @@ const state = {
   topic: "All topics", relation: "All relationships", query: "", affiliationQuery: "", selected: new Set(), selectedContent: new Set(), activePerson: null,
   saved: STORE.read("people") || {}, tab: "people",
   interests: readStoredInterests(),
-  view: location.hash.startsWith("#recommendations") ? "recommendations" : "people",
+  view: location.hash === "#recommendations-content" ? "recommendations-content" : (location.hash === "#people-related" ? "people-related" : (location.hash.startsWith("#recommendations") ? "recommendations" : "people")),
   recommendationCategory: "Trending", recommendationTopic: "All topics", recommendationType: "All types", recommendationDate: "All dates", activeContent: null, activeSession: null,
-  showAllRecommendationContent: false, showAllRecommendationPeople: false,
   dismissedRecommendations: new Set(JSON.parse(lsGet("chi-dismissed-recommendations") || "[]")),
   likedRecommendations: new Set(JSON.parse(lsGet("chi-liked-recommendations") || "[]")),
   contentSaves: storeSet("papers", paperKey),
@@ -1037,6 +1067,8 @@ const bulkSaveDialog = $("#bulkSaveDialog");
 const bulkPlanDialog = $("#bulkPlanDialog");
 const interestDialog = $("#interestDialog");
 let interestDraft = { primary: "", explore: [] };
+
+if (state.view === "people-related") state.topic = state.interests.primary;
 
 function escapeHtml(value = "") {
   return value.replace(/[&<>'"]/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#039;",'"':"&quot;"}[char]));
@@ -1376,7 +1408,7 @@ function renderPeople() {
 }
 
 function bindCardEvents() {
-  $$(".person-card").forEach(card => {
+  $$(".person-card", peopleGrid).forEach(card => {
     const person = people.find(item => item.id === card.dataset.personId);
     $(".select-person", card).addEventListener("click", () => toggleSelection(person.id));
     $(".view-details", card).addEventListener("click", () => openDrawer(person));
@@ -1429,6 +1461,7 @@ function toggleContentSelection(id) {
   updateCompareBar();
   state.selectedContent.has(id) ? state.selectedContent.delete(id) : state.selectedContent.add(id);
   renderRecommendations();
+  if (state.view === "recommendations-content") renderRecommendationCatalog();
   updateContentPlanBar();
 }
 
@@ -1622,7 +1655,7 @@ function renderContentDetail(item) {
 function openContentDetail(item) {
   state.activeContent = item; state.activeSession = null; state.view = "content-detail"; closeDrawers();
   $("#contentPlanBar").hidden = true;
-  $("#peopleView").hidden = true; $("#recommendationsView").hidden = true; $("#contentDetailView").hidden = false;
+  $("#peopleView").hidden = true; $("#recommendationsView").hidden = true; $("#recommendationCatalogView").hidden = true; $("#contentDetailView").hidden = false;
   if (window.CHIShell) CHIShell.setActive("recommendations");
   // Push an entry so the browser Back button returns to the list instead of leaving the site.
   if (location.hash !== `#recommendations-${item.id}`) history.pushState({ recDetail: true }, "", `#recommendations-${item.id}`); renderContentDetail(item); window.scrollTo({top: 0, behavior: "smooth"});
@@ -1645,8 +1678,8 @@ function filteredContentRecommendations() {
 function renderRecommendations() {
   const peopleResults = recommendationPeople();
   const contentResults = filteredContentRecommendations();
-  const visiblePeople = state.showAllRecommendationPeople ? peopleResults : peopleResults.slice(0, 3);
-  const visibleContent = state.showAllRecommendationContent ? contentResults : contentResults.slice(0, 6);
+  const visiblePeople = peopleResults.slice(0, 3);
+  const visibleContent = contentResults.slice(0, 6);
   $("#recommendedPeopleGrid").innerHTML = visiblePeople.length
     ? visiblePeople.map(recommendationPersonCard).join("")
     : `<div class="recommendation-empty">No people match the current research topic.</div>`;
@@ -1655,13 +1688,38 @@ function renderRecommendations() {
     : `<div class="recommendation-empty">No content matches the current filters.</div>`;
   const contentMore = $("#moreRecommendationContent");
   contentMore.hidden = contentResults.length <= 6;
-  contentMore.innerHTML = state.showAllRecommendationContent ? `Show less <span aria-hidden="true">↑</span>` : `More <span aria-hidden="true">→</span>`;
-  contentMore.setAttribute("aria-expanded", String(state.showAllRecommendationContent));
+  contentMore.innerHTML = `More <span aria-hidden="true">→</span>`;
   const peopleMore = $("#moreRecommendationPeople");
   peopleMore.hidden = peopleResults.length <= 3;
-  peopleMore.innerHTML = state.showAllRecommendationPeople ? `Show less <span aria-hidden="true">↑</span>` : `More <span aria-hidden="true">→</span>`;
-  peopleMore.setAttribute("aria-expanded", String(state.showAllRecommendationPeople));
+  peopleMore.innerHTML = `More <span aria-hidden="true">→</span>`;
   bindRecommendationEvents();
+}
+
+function syncRecommendationFilterControls() {
+  [["recommendationTopic", "catalogTopic", state.recommendationTopic], ["recommendationType", "catalogType", state.recommendationType], ["recommendationDate", "catalogDate", state.recommendationDate]].forEach(([primaryId, catalogId, value]) => {
+    const primary = document.getElementById(primaryId); const catalog = document.getElementById(catalogId);
+    if (primary) primary.value = value;
+    if (catalog) catalog.value = value;
+  });
+}
+
+function bindContentCardEvents(root) {
+  $$(".content-recommendation-card", root).forEach(card => {
+    const item = contentRecommendations.find(content => content.id === card.dataset.contentId);
+    $(".select-content", card).addEventListener("click", () => toggleContentSelection(item.id));
+    $(".content-title-button", card).addEventListener("click", () => openContentDetail(item));
+    $(".content-details", card).addEventListener("click", () => openContentDetail(item));
+  });
+}
+
+function renderRecommendationCatalog() {
+  const contentResults = filteredContentRecommendations();
+  $("#recommendationCatalogCount").textContent = `${contentResults.length} ${contentResults.length === 1 ? "item" : "items"}`;
+  $("#recommendationCatalogGrid").innerHTML = contentResults.length
+    ? contentResults.map(contentRecommendationCard).join("")
+    : `<div class="recommendation-empty">No content matches the current filters.</div>`;
+  syncRecommendationFilterControls();
+  bindContentCardEvents($("#recommendationCatalogGrid"));
 }
 
 function bindRecommendationEvents() {
@@ -1670,12 +1728,7 @@ function bindRecommendationEvents() {
     $(".rec-select-person", card).addEventListener("click", () => toggleSelection(person.id));
     $(".rec-details", card).addEventListener("click", () => openDrawer(person));
   });
-  $$(".content-recommendation-card").forEach(card => {
-    const item = contentRecommendations.find(content => content.id === card.dataset.contentId);
-    $(".select-content", card).addEventListener("click", () => toggleContentSelection(item.id));
-    $(".content-title-button", card).addEventListener("click", () => openContentDetail(item));
-    $(".content-details", card).addEventListener("click", () => openContentDetail(item));
-  });
+  bindContentCardEvents($("#recommendedContentGrid"));
 }
 
 function dismissRecommendation(key, message) {
@@ -1689,15 +1742,37 @@ function likeRecommendation(key) {
   showToast(state.likedRecommendations.has(key) ? "Similar people recommendations will be prioritized." : "Preference removed.");
 }
 
+function openRelatedPeopleDirectory() {
+  state.tab = "people";
+  state.query = "";
+  state.relation = "All relationships";
+  state.topic = state.recommendationTopic !== "All topics" && topicOptions.includes(state.recommendationTopic)
+    ? state.recommendationTopic
+    : state.interests.primary;
+  activeAlphabetLetter = "";
+  $("#searchInput").value = "";
+  createFilters($("#topicFilters"), topicOptions, "topic");
+  createFilters($("#relationFilters"), relationOptions, "relation");
+  setTab("people");
+  history.pushState({recPeople: true}, "", "#people-related");
+  setView("people-related", false);
+}
+
 function setView(view, updateHash = true) {
   state.view = view;
+  const peopleVisible = view === "people" || view === "people-related";
   if (window.CHIShell) CHIShell.setActive(view === "people" ? "people" : "recommendations");
   closeDrawers();
-  $("#peopleView").hidden = view !== "people";
+  $("#peopleView").hidden = !peopleVisible;
   $("#recommendationsView").hidden = view !== "recommendations";
+  $("#recommendationCatalogView").hidden = view !== "recommendations-content";
   $("#contentDetailView").hidden = true;
-  if (updateHash) history.replaceState(null, "", view === "recommendations" ? "#recommendations" : "#people");
+  $("#backToDiscoverFromPeople").hidden = view !== "people-related";
+  $("#page-title").textContent = view === "people-related" ? "Related people" : "People";
+  if (updateHash) history.replaceState(null, "", view === "recommendations-content" ? "#recommendations-content" : (view === "people-related" ? "#people-related" : (view === "recommendations" ? "#recommendations" : "#people")));
+  if (peopleVisible) { setTab(state.tab); updateCompareBar(); }
   if (view === "recommendations") { renderRecommendations(); updateContentPlanBar(); }
+  if (view === "recommendations-content") { renderRecommendationCatalog(); updateContentPlanBar(); }
   window.scrollTo({top: 0, behavior: "smooth"});
 }
 
@@ -1718,7 +1793,7 @@ $("#clearFilters").addEventListener("click", () => { state.topic = topicOptions[
 $("#peopleTab").addEventListener("click", () => setTab("people"));
 $("#affiliationsTab").addEventListener("click", () => setTab("affiliations"));
 // The site sidebar links to people/ and people/#recommendations; switch views when only the hash changes.
-window.addEventListener("hashchange", () => setView(location.hash.startsWith("#recommendations") ? "recommendations" : "people", false));
+window.addEventListener("hashchange", () => setView(location.hash === "#recommendations-content" ? "recommendations-content" : (location.hash === "#people-related" ? "people-related" : (location.hash.startsWith("#recommendations") ? "recommendations" : "people")), false));
 $$('.recommendation-lens').forEach(button => button.addEventListener("click", () => {
   state.recommendationCategory = button.dataset.category;
   $$('.recommendation-lens').forEach(item => item.classList.toggle("active", item === button));
@@ -1729,17 +1804,25 @@ $("#recommendationType").addEventListener("change", event => { state.recommendat
 $("#recommendationDate").addEventListener("change", event => { state.recommendationDate = event.target.value; renderRecommendations(); });
 $("#clearRecommendationFilters").addEventListener("click", () => {
   state.recommendationTopic = "All topics"; state.recommendationType = "All types"; state.recommendationDate = "All dates";
-  $("#recommendationTopic").value = state.recommendationTopic; $("#recommendationType").value = state.recommendationType; $("#recommendationDate").value = state.recommendationDate;
+  syncRecommendationFilterControls();
   renderRecommendations(); showToast("Recommendation filters cleared.");
 });
 $("#moreRecommendationContent").addEventListener("click", () => {
-  state.showAllRecommendationContent = !state.showAllRecommendationContent;
-  renderRecommendations();
+  history.pushState({recCatalog: true}, "", "#recommendations-content");
+  setView("recommendations-content", false);
+});
+$("#backToRecommendationHome").addEventListener("click", () => history.state && history.state.recCatalog ? history.back() : setView("recommendations"));
+[["catalogTopic", "recommendationTopic"], ["catalogType", "recommendationType"], ["catalogDate", "recommendationDate"]].forEach(([id, key]) => {
+  $("#" + id).addEventListener("change", event => { state[key] = event.target.value; renderRecommendationCatalog(); });
+});
+$("#clearCatalogFilters").addEventListener("click", () => {
+  state.recommendationTopic = "All topics"; state.recommendationType = "All types"; state.recommendationDate = "All dates";
+  syncRecommendationFilterControls(); renderRecommendationCatalog(); showToast("Content filters cleared.");
 });
 $("#moreRecommendationPeople").addEventListener("click", () => {
-  state.showAllRecommendationPeople = !state.showAllRecommendationPeople;
-  renderRecommendations();
+  openRelatedPeopleDirectory();
 });
+$("#backToDiscoverFromPeople").addEventListener("click", () => history.state && history.state.recPeople ? history.back() : setView("recommendations"));
 $("#closeDrawer").addEventListener("click", closeDrawers); $("#closeSaved").addEventListener("click", closeDrawers); backdrop.addEventListener("click", closeDrawers);
 $("#showSavedTop").addEventListener("click", openSavedPanel);
 $("#closeSaveDialog").addEventListener("click", () => saveDialog.close()); $("#cancelSave").addEventListener("click", () => saveDialog.close());
@@ -1748,7 +1831,9 @@ $("#cancelBulkSave").addEventListener("click", () => bulkSaveDialog.close());
 $("#closeBulkPlanDialog").addEventListener("click", () => bulkPlanDialog.close());
 $("#cancelBulkPlan").addEventListener("click", () => bulkPlanDialog.close());
 $("#clearContentSelection").addEventListener("click", () => {
-  state.selectedContent.clear(); renderRecommendations(); updateContentPlanBar();
+  state.selectedContent.clear(); renderRecommendations();
+  if (state.view === "recommendations-content") renderRecommendationCatalog();
+  updateContentPlanBar();
 });
 $("#addSelectedToPlan").addEventListener("click", openBulkPlanDialog);
 $("#bulkPlanForm").addEventListener("submit", event => {
@@ -1761,6 +1846,7 @@ $("#bulkPlanForm").addEventListener("submit", event => {
   state.selectedContent.clear();
   bulkPlanDialog.close();
   renderRecommendations();
+  if (state.view === "recommendations-content") renderRecommendationCatalog();
   updateContentPlanBar();
   if (window.CHIShell) window.CHIShell.refreshCount();
   showToast(`${selected.length} ${selected.length === 1 ? "item" : "items"} added to My Plan.`);
@@ -1771,7 +1857,7 @@ $("#bulkSaveForm").addEventListener("submit", event => {
   selected.forEach(person => {
     if (state.saved[person.id]) return;
     state.saved[person.id] = {
-      intention: "Added from multi-select", otherReason: "", context: state.view === "recommendations" ? "Recommendations" : "People directory", note: "",
+      intention: "Added from multi-select", otherReason: "", context: state.view === "recommendations" || state.view === "people-related" ? "Recommendations" : "People directory", note: "",
       savedAt: new Date().toISOString(), name: person.name, affiliation: person.affiliation
     };
   });
