@@ -141,8 +141,10 @@ body.chi-shell-body #recommendation-catalog-title.page-hero-title {
 .affiliation { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
 .person-card .avatar { width: 48px; height: 48px; }
 .person-card .person-name { font-size: 17px; }
-.person-summary-line, .person-touchpoint-line { overflow: hidden; margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
-.person-summary-line { color: var(--green); font-weight: 700; }
+.person-card-tags { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 12px 0 0; }
+.person-card-tag { display: inline-flex; max-width: 100%; padding: 5px 8px; border-radius: 5px; color: var(--green); background: var(--green-soft); font-size: 11px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; white-space: normal; }
+.person-card-tag.role { color: #245345; background: #dceae4; }
+.person-touchpoint-line { overflow: hidden; margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
 .person-touchpoint-line { display: flex; gap: 7px; align-items: center; }
 .person-touchpoint-line span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .role-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
@@ -1359,7 +1361,9 @@ function updateActiveAlphabetFromScroll() {
   const groups = $$(selector).filter(group => !group.hidden);
   if (!groups.length) return;
   let active = groups[0].dataset.letter;
-  groups.forEach(group => { if (group.getBoundingClientRect().top <= 150) active = group.dataset.letter; });
+  const atPageEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  if (atPageEnd) active = groups[groups.length - 1].dataset.letter;
+  else groups.forEach(group => { if (group.getBoundingClientRect().top <= 150) active = group.dataset.letter; });
   if (active !== activeAlphabetLetter) setActiveAlphabet(active);
 }
 
@@ -1387,7 +1391,7 @@ function personCard(person) {
         ${personAvatar(person)}
         <div><h3 class="person-name">${escapeHtml(person.name)}</h3><p class="affiliation">${escapeHtml(person.affiliation)}</p></div>
       </div>
-      <p class="person-summary-line">${escapeHtml([person.role, ...person.topics].join(" · "))}</p>
+      ${personCardTags(person)}
       <p class="person-touchpoint-line"><span aria-hidden="true">◷</span><span>${escapeHtml(person.touchpoint)}</span></p>
       <div class="person-actions">
         <button class="primary-button view-details" type="button">View details</button>
@@ -1395,19 +1399,22 @@ function personCard(person) {
     </article>`;
 }
 
+function personCardTags(person) {
+  return `<div class="person-card-tags" aria-label="Conference role and research areas"><span class="person-card-tag role">${escapeHtml(person.role)}</span>${person.topics.map(topic => `<span class="person-card-tag">${escapeHtml(topic)}</span>`).join("")}</div>`;
+}
+
 function renderPeople() {
   const results = filteredPeople();
   const groups = groupByAlphabet(results, personDirectoryKey);
-  const selectedLetter = groups.some(([letter]) => letter === activeAlphabetLetter) ? activeAlphabetLetter : (groups[0]?.[0] || "");
-  activeAlphabetLetter = selectedLetter;
-  const visibleGroups = groups.filter(([letter]) => letter === selectedLetter);
-  peopleGrid.innerHTML = visibleGroups.map(([letter, members]) => `<section class="alphabet-group" id="people-letter-${letter}" data-letter="${letter}" aria-labelledby="people-heading-${letter}"><h3 class="alphabet-heading" id="people-heading-${letter}">${letter} · ${members.length} ${members.length === 1 ? "person" : "people"}</h3><div class="people-grid-group">${members.map(personCard).join("")}</div></section>`).join("");
-  const visibleCount = visibleGroups[0]?.[1].length || 0;
-  $("#resultSummary").innerHTML = `<strong>${results.length} ${state.query.trim() ? "matches" : "people"}</strong>${selectedLetter ? ` · Showing ${visibleCount} under ${selectedLetter}` : ""}`;
+  peopleGrid.innerHTML = groups.map(([letter, members]) => `<section class="alphabet-group" id="people-letter-${letter}" data-letter="${letter}" aria-labelledby="people-heading-${letter}"><h3 class="alphabet-heading" id="people-heading-${letter}">${letter} · ${members.length} ${members.length === 1 ? "person" : "people"}</h3><div class="people-grid-group">${members.map(personCard).join("")}</div></section>`).join("");
+  $("#resultSummary").innerHTML = `<strong>${results.length} ${state.query.trim() ? "matches" : "people"}</strong>`;
   emptyState.hidden = results.length > 0 || state.tab !== "people";
   peopleGrid.hidden = state.tab !== "people";
   bindCardEvents();
-  if (state.tab === "people") renderAlphabetRail(groups.map(([letter]) => letter));
+  if (state.tab === "people") {
+    renderAlphabetRail(groups.map(([letter]) => letter));
+    requestAnimationFrame(requestAlphabetUpdate);
+  }
 }
 
 function bindCardEvents() {
@@ -1482,7 +1489,6 @@ function openDrawer(person) {
     <div class="drawer-profile-head">${personAvatar(person)}<div><h2 id="drawerName">${escapeHtml(person.name)}</h2><p class="affiliation">${escapeHtml(person.affiliation)}</p></div></div>
     <div class="drawer-section"><span>CONFERENCE ROLE</span><h3>${escapeHtml(person.role)}</h3><div class="role-row">${person.topics.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div></div>
     <div class="drawer-section"><span>AT CHI</span><h3>${escapeHtml(person.touchpoint)}</h3><p>${escapeHtml(person.work)}</p><p class="drawer-links"><a href="${programHref(person.sessionId)}">Open session in Program</a><a href="${mapHref(person.room)}">Show room on Map</a></p></div>
-    <div class="drawer-section"><span>NEXT STEP</span><p>${escapeHtml(person.contact)}</p></div>
     <div class="drawer-actions"><button id="drawerSave" class="primary-button" type="button">${state.saved[person.id] ? "Update saved intention" : "Save with intention"}</button><a class="secondary-button" href="${programHref(person.sessionId)}">See their paper in Program</a></div>`;
   drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); backdrop.hidden = false;
   $("#drawerSave").addEventListener("click", () => openSaveDialog(person));
@@ -1603,7 +1609,7 @@ function recommendationPersonCard(person) {
         ${personAvatar(person)}
         <div><h3 class="person-name">${escapeHtml(person.name)}</h3><p class="affiliation">${escapeHtml(person.affiliation)}</p></div>
       </div>
-      <p class="person-summary-line">${escapeHtml([person.role, ...person.topics].join(" · "))}</p>
+      ${personCardTags(person)}
       <p class="person-touchpoint-line"><span aria-hidden="true">◷</span><span>${escapeHtml(person.touchpoint)}</span></p>
       <div class="person-actions">
         <button class="primary-button rec-details" type="button">View details</button>
@@ -1921,15 +1927,6 @@ document.addEventListener("keydown", event => {
 $("#alphabetRail").addEventListener("click", event => {
   const button = event.target.closest("button[data-letter]");
   if (!button || button.disabled) return;
-  if (state.tab === "people") {
-    activeAlphabetLetter = button.dataset.letter;
-    renderPeople();
-    requestAnimationFrame(() => {
-      document.getElementById(`people-letter-${activeAlphabetLetter}`)?.scrollIntoView({behavior:"smooth", block:"start"});
-      $(`button[data-letter="${activeAlphabetLetter}"]`, $("#alphabetRail"))?.focus();
-    });
-    return;
-  }
   document.getElementById(`${state.tab}-letter-${button.dataset.letter}`)?.scrollIntoView({behavior:"smooth", block:"start"});
   setActiveAlphabet(button.dataset.letter);
 });
