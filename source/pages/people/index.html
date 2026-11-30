@@ -200,10 +200,22 @@ body.chi-shell-body #recommendation-catalog-title.page-hero-title {
 .catalog-filter-bar { margin-top: 34px; padding: 24px; border: 1px solid var(--line); background: #fff; }
 .catalog-content-grid { margin-top: 30px; }
 .recommended-people-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
-.recommendation-person-card { min-height: 0; padding: 16px; }
+.recommendation-person-card { min-height: 210px; padding: 16px 48px 40px 16px; }
+.recommendation-person-card.selected { padding: 15px 47px 39px 15px; }
 .recommendation-person-card .person-head { margin-top: 0; padding-right: 34px; }
 .recommendation-person-card .avatar { width: 48px; height: 48px; }
 .recommendation-person-card .person-name { font-size: 17px; }
+.recommendation-person-card .person-card-tags { gap: 4px; margin-top: 10px; }
+.recommendation-person-card .person-card-tag { padding: 4px 6px; font-size: 9.5px; }
+.recommendation-person-card .person-actions { position: absolute; right: 14px; bottom: 12px; display: block; margin: 0; padding: 0; }
+.recommendation-person-card .rec-details { display: inline-grid; place-items: center; width: 28px; min-width: 28px; height: 44px; min-height: 44px; padding: 0; border: 0; color: var(--green); background: transparent; font-size: 34px; font-weight: 400; line-height: 1; cursor: pointer; }
+.recommendation-person-card .rec-details:hover { color: var(--ink); background: transparent; transform: translateX(3px); }
+.catalog-people-grid .recommendation-person-card { transition: transform .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.catalog-people-grid .recommendation-person-card:not(.selected) { border-color: #e8e7e2; }
+.catalog-people-grid .recommendation-person-card:hover,
+.catalog-people-grid .recommendation-person-card:focus-within { border-color: #9eb6aa; background: var(--green-soft); box-shadow: 0 8px 20px rgba(26, 64, 48, .08); }
+.recommendation-person-card .person-touchpoint-line { overflow: visible; align-items: flex-start; text-overflow: clip; white-space: normal; }
+.recommendation-person-card .person-touchpoint-line span:last-child { overflow: visible; text-overflow: clip; white-space: normal; }
 .recommendation-reason { margin-top: 18px; padding: 14px; border-left: 3px solid var(--purple); background: #eef3f0; }
 .recommendation-reason > span { color: var(--purple-strong); font-size: 10px; font-weight: 850; letter-spacing: .1em; }
 .recommendation-reason p { margin: 7px 0 0; color: #444653; font-size: 13px; line-height: 1.52; }
@@ -216,14 +228,15 @@ body.chi-shell-body #recommendation-catalog-title.page-hero-title {
 .content-recommendation-card.liked { border-color: #8fa89c; box-shadow: inset 0 3px 0 var(--purple); }
 .recommendation-empty { grid-column: 1 / -1; padding: 32px; border: 1px dashed #bbbcc8; background: #f9f9fc; color: var(--muted); text-align: center; }
 
-.recommended-content-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
-.content-recommendation-card { position: relative; display: flex; flex-direction: column; min-height: 260px; padding: 18px; border: 1px solid var(--line); background: #fff; }
-.content-recommendation-card.selected { border: 2px solid var(--green); padding: 17px; }
+.recommended-content-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+.content-recommendation-card { position: relative; display: flex; flex-direction: column; min-height: 230px; padding: 16px 48px 16px 16px; border: 1px solid var(--line); background: #fff; transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.content-recommendation-card:hover, .content-recommendation-card:focus-within { border-color: #9eb6aa; background: var(--green-soft); box-shadow: 0 8px 20px rgba(26, 64, 48, .08); }
+.content-recommendation-card.selected { border: 2px solid var(--green); padding: 15px 47px 15px 15px; }
 .select-content { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: #fff; cursor: pointer; }
 .content-recommendation-card.selected .select-content { color: #fff; border-color: var(--green); background: var(--green); }
 .content-recommendation-card .content-type-row { padding-right: 42px; }
 .content-type-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-.content-type { padding: 6px 9px; color: #fff; background: var(--purple); font-size: 10px; font-weight: 850; letter-spacing: .08em; }
+.content-type { width: 72px; box-sizing: border-box; padding: 6px 8px; color: #fff; background: var(--purple); font-size: 10px; font-weight: 850; letter-spacing: .08em; text-align: center; }
 .content-type.session { background: var(--green); }
 .content-type.talk { background: var(--orange); }
 .content-lens { color: var(--muted); font-size: 11px; font-weight: 700; }
@@ -235,8 +248,9 @@ body.chi-shell-body #recommendation-catalog-title.page-hero-title {
 .content-recommendation-card .content-why { margin: 18px 0; padding: 12px; background: #eef3f0; color: #474856; font-size: 13px; line-height: 1.5; }
 .content-recommendation-card .recommendation-reason { margin: 14px 0 12px; padding: 10px; }
 .content-recommendation-card .recommendation-reason p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 5px; font-size: 11px; line-height: 1.4; }
-.content-recommendation-card .recommendation-actions { margin-top: auto; grid-template-columns: 1fr; }
-.content-recommendation-card .recommendation-actions button { width: 100%; min-height: 38px; }
+.content-recommendation-card .recommendation-actions { position: absolute; right: 14px; bottom: 12px; display: block; margin: 0; padding: 0; }
+.content-recommendation-card .recommendation-actions .content-details { display: inline-grid; place-items: center; width: 28px; min-width: 28px; height: 44px; min-height: 44px; padding: 0; border: 0; color: var(--green); background: transparent; font-size: 34px; font-weight: 400; line-height: 1; }
+.content-recommendation-card .recommendation-actions .content-details:hover { color: var(--ink); background: transparent; transform: translateX(3px); }
 .content-drawer-head { align-items: flex-start; }
 .content-drawer-head .content-type { flex: 0 0 auto; margin-top: 5px; }
 .content-resources { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--line); }
@@ -599,6 +613,16 @@ footer a { color: var(--purple-strong); font-weight: 700; }
               <button id="clearCatalogFilters" class="secondary-button" type="button">Clear filters</button>
             </div>
             <div id="recommendationCatalogGrid" class="recommended-content-grid catalog-content-grid"></div>
+          </section>
+        </div>
+
+        <div id="recommendationPeopleCatalogView" hidden>
+          <section class="recommendation-catalog-page" aria-labelledby="recommendation-people-catalog-title">
+            <button id="backToRecommendationPeopleHome" class="detail-back catalog-back" type="button">← Back to Discover</button>
+            <header class="catalog-header">
+              <h1 id="recommendation-people-catalog-title" class="page-hero-title">Related people</h1>
+            </header>
+            <div id="recommendationPeopleCatalogGrid" class="recommended-people-grid catalog-people-grid"></div>
           </section>
         </div>
 
@@ -1048,7 +1072,7 @@ const state = {
   topic: "All topics", relation: "All relationships", query: "", affiliationQuery: "", selected: new Set(), selectedContent: new Set(), activePerson: null,
   saved: STORE.read("people") || {}, tab: "people",
   interests: readStoredInterests(),
-  view: location.hash === "#recommendations-content" ? "recommendations-content" : (location.hash === "#people-related" ? "people-related" : (location.hash.startsWith("#recommendations") ? "recommendations" : "people")),
+  view: location.hash === "#recommendations-content" ? "recommendations-content" : (location.hash === "#recommendations-people" ? "recommendations-people" : (location.hash === "#people-related" ? "people-related" : (location.hash.startsWith("#recommendations") ? "recommendations" : "people"))),
   recommendationCategory: "Trending", recommendationTopic: "All topics", recommendationType: "All types", recommendationDate: "All dates", activeContent: null, activeSession: null,
   dismissedRecommendations: new Set(JSON.parse(lsGet("chi-dismissed-recommendations") || "[]")),
   likedRecommendations: new Set(JSON.parse(lsGet("chi-liked-recommendations") || "[]")),
@@ -1612,7 +1636,7 @@ function recommendationPersonCard(person) {
       ${personCardTags(person)}
       <p class="person-touchpoint-line"><span aria-hidden="true">◷</span><span>${escapeHtml(person.touchpoint)}</span></p>
       <div class="person-actions">
-        <button class="primary-button rec-details" type="button">View details</button>
+        <button class="rec-details" type="button" aria-label="View details for ${escapeHtml(person.name)}"><span aria-hidden="true">›</span></button>
       </div>
     </article>`;
 }
@@ -1627,7 +1651,7 @@ function contentRecommendationCard(item) {
       <p class="content-authors">${escapeHtml(item.authors)}</p>
       <p class="affiliation">${escapeHtml(item.meta.replace(/^[^·]+·\s*/, ""))}</p>
       <div class="recommendation-actions">
-        <button class="primary-button content-details" type="button">View details</button>
+        <button class="content-details" type="button" aria-label="View details for ${escapeHtml(item.title)}"><span aria-hidden="true">›</span></button>
       </div>
     </article>`;
 }
@@ -1731,12 +1755,24 @@ function renderRecommendationCatalog() {
   bindContentCardEvents($("#recommendationCatalogGrid"));
 }
 
-function bindRecommendationEvents() {
-  $$(".recommendation-person-card").forEach(card => {
+function bindRecommendationPersonEvents(root) {
+  $$(".recommendation-person-card", root).forEach(card => {
     const person = people.find(item => item.id === card.dataset.personId);
     $(".rec-select-person", card).addEventListener("click", () => toggleSelection(person.id));
     $(".rec-details", card).addEventListener("click", () => openDrawer(person));
   });
+}
+
+function renderRecommendationPeopleCatalog() {
+  const peopleResults = recommendationPeople();
+  $("#recommendationPeopleCatalogGrid").innerHTML = peopleResults.length
+    ? peopleResults.map(recommendationPersonCard).join("")
+    : `<div class="recommendation-empty">No people match the current research topic.</div>`;
+  bindRecommendationPersonEvents($("#recommendationPeopleCatalogGrid"));
+}
+
+function bindRecommendationEvents() {
+  bindRecommendationPersonEvents($("#recommendedPeopleGrid"));
   bindContentCardEvents($("#recommendedContentGrid"));
 }
 
@@ -1775,13 +1811,15 @@ function setView(view, updateHash = true) {
   $("#peopleView").hidden = !peopleVisible;
   $("#recommendationsView").hidden = view !== "recommendations";
   $("#recommendationCatalogView").hidden = view !== "recommendations-content";
+  $("#recommendationPeopleCatalogView").hidden = view !== "recommendations-people";
   $("#contentDetailView").hidden = true;
   $("#backToDiscoverFromPeople").hidden = view !== "people-related";
   $("#page-title").textContent = view === "people-related" ? "Related people" : "People";
-  if (updateHash) history.replaceState(null, "", view === "recommendations-content" ? "#recommendations-content" : (view === "people-related" ? "#people-related" : (view === "recommendations" ? "#recommendations" : "#people")));
+  if (updateHash) history.replaceState(null, "", view === "recommendations-content" ? "#recommendations-content" : (view === "recommendations-people" ? "#recommendations-people" : (view === "people-related" ? "#people-related" : (view === "recommendations" ? "#recommendations" : "#people"))));
   if (peopleVisible) { setTab(state.tab); updateCompareBar(); }
   if (view === "recommendations") { renderRecommendations(); updateContentPlanBar(); }
   if (view === "recommendations-content") { renderRecommendationCatalog(); updateContentPlanBar(); }
+  if (view === "recommendations-people") { renderRecommendationPeopleCatalog(); updateCompareBar(); }
   window.scrollTo({top: 0, behavior: "smooth"});
 }
 
@@ -1802,7 +1840,7 @@ $("#clearFilters").addEventListener("click", () => { state.topic = topicOptions[
 $("#peopleTab").addEventListener("click", () => setTab("people"));
 $("#affiliationsTab").addEventListener("click", () => setTab("affiliations"));
 // The site sidebar links to people/ and people/#recommendations; switch views when only the hash changes.
-window.addEventListener("hashchange", () => setView(location.hash === "#recommendations-content" ? "recommendations-content" : (location.hash === "#people-related" ? "people-related" : (location.hash.startsWith("#recommendations") ? "recommendations" : "people")), false));
+window.addEventListener("hashchange", () => setView(location.hash === "#recommendations-content" ? "recommendations-content" : (location.hash === "#recommendations-people" ? "recommendations-people" : (location.hash === "#people-related" ? "people-related" : (location.hash.startsWith("#recommendations") ? "recommendations" : "people"))), false));
 $$('.recommendation-lens').forEach(button => button.addEventListener("click", () => {
   state.recommendationCategory = button.dataset.category;
   $$('.recommendation-lens').forEach(item => item.classList.toggle("active", item === button));
@@ -1829,8 +1867,10 @@ $("#clearCatalogFilters").addEventListener("click", () => {
   syncRecommendationFilterControls(); renderRecommendationCatalog(); showToast("Content filters cleared.");
 });
 $("#moreRecommendationPeople").addEventListener("click", () => {
-  openRelatedPeopleDirectory();
+  history.pushState({recPeopleCatalog: true}, "", "#recommendations-people");
+  setView("recommendations-people", false);
 });
+$("#backToRecommendationPeopleHome").addEventListener("click", () => history.state && history.state.recPeopleCatalog ? history.back() : setView("recommendations"));
 $("#backToDiscoverFromPeople").addEventListener("click", () => history.state && history.state.recPeople ? history.back() : setView("recommendations"));
 $("#closeDrawer").addEventListener("click", closeDrawers); $("#closeSaved").addEventListener("click", closeDrawers); backdrop.addEventListener("click", closeDrawers);
 $("#showSavedTop").addEventListener("click", openSavedPanel);
