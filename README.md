@@ -57,6 +57,6 @@ Settings → Pages → *Deploy from a branch* → `main` / `(root)`. That's all;
 ## Notes
 
 - The prototype runs at a fixed **demo time: Mon, May 10, 11:20** (`source/app/src/data/now.ts`). Program, Map and My all use it.
-- **First visit** opens `welcome/`: a 3-step profile (name, role, interests) and a short tour. "Skip for now" is always available. The profile is stored in `localStorage` (`chi-profile`); to see the flow again, open the profile from the sidebar and use *Reset demo*, or clear site data.
+- **First visit** opens `welcome/`: a 3-step profile (name, role, interests) and a one-screen "Get started" overview. "Skip for now" is always available. The profile is stored in `localStorage` (`chi-profile`); to see the flow again, open the profile from the sidebar and use *Reset demo*, or clear site data.
 - Ask CHI runs in **Demo mode** on GitHub Pages (there is no server). For the live AI route, host the `/api/chat` handler from `source/app/vite.config.ts` and build with `VITE_CHAT_API=/api/chat`.
 - Sessions, papers and people are fictional. Venue layout, the accessibility FAQ and the award list are adapted from CHI 2026.

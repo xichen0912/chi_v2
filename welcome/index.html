@@ -78,17 +78,22 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
 .ghost { border: 0; color: var(--ink); background: none; font: 600 14px/1 var(--sans); cursor: pointer; }
 .ghost:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* tour */
-.tour { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 28px; align-items: center; padding: 32px; border-radius: 20px; color: var(--cream); background: var(--deep); }
-.tour .icon { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 28px; color: var(--deep); background: var(--lime); }
-.tour .icon svg { width: 56px; height: 56px; }
-.tour .eyebrow { color: #9bb0a8; }
-.tour h2 { margin: 0 0 10px; font: 700 26px/1.15 var(--serif); letter-spacing: -.03em; }
-.tour p { margin: 0; color: #c8d3ce; font-size: 15px; line-height: 1.55; }
-.tour ul { margin: 10px 0 0; padding-left: 18px; color: #c8d3ce; font-size: 14px; line-height: 1.6; }
-.dots { display: flex; gap: 6px; }
-.dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
-.dots span.on { background: var(--accent); }
+/* get started */
+.done-h { margin: 0; font: 700 clamp(30px, 4vw, 42px)/1.08 var(--serif); letter-spacing: -.04em; }
+.feats { margin: 4px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.feats li { border-bottom: 1px solid var(--line); }
+.feats a, .feats li > div { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; gap: 16px; align-items: center; padding: 16px 4px; color: inherit; text-decoration: none; }
+.feats a:hover b { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.feats a:hover .chev { color: var(--accent); transform: translateX(2px); }
+.ficon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--accent); background: var(--accent-soft); }
+.ficon svg { width: 22px; height: 22px; }
+.ftext b { display: block; font: 700 16px/1.25 var(--serif); }
+.ftext span { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.chev { width: 18px; height: 18px; color: #9a9a93; transition: transform .15s ease, color .15s ease; }
+.tips { margin-top: 24px; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); }
+.tips b { font-size: 14px; }
+.tips ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
 .reset { display: block; margin-top: 40px; color: var(--muted); font-size: 12.5px; }
 
 @media (max-width: 900px) {
@@ -101,9 +106,6 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
 }
 @media (max-width: 640px) {
   .cards { grid-template-columns: 1fr 1fr; }
-  .tour { grid-template-columns: 1fr; padding: 24px; }
-  .tour .icon { width: 72px; height: 72px; border-radius: 18px; }
-  .tour .icon svg { width: 36px; height: 36px; }
 }
 </style>
 </head>
@@ -114,7 +116,7 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
     <a class="brand" href="../program/"><span class="brand-mark" aria-hidden="true">CHI</span><span><b>CHI 2027</b><small>Pittsburgh · May 10–14</small></span></a>
     <h2>Make CHI <em>yours.</em></h2>
     <p class="side-sub">Tell us a little about you. We’ll shape your plan, recommendations and the people worth meeting.</p>
-    <ol class="steps" id="steps"><li>About you</li><li>Your role</li><li>Interests</li><li>Quick tour</li></ol>
+    <ol class="steps" id="steps"><li>About you</li><li>Your role</li><li>Interests</li><li>Get started</li></ol>
     <p class="side-foot">This is not conference registration. Your profile stays in this browser.</p>
   </aside>
   <div class="pane">
@@ -157,22 +159,27 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
   var svg = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>'; };
 
   function peopleLine(role) {
-    if (role === 'undergrad' || role === 'masters') return 'Find people working on your topic and labs you might apply to. Save each one with a reason so you remember why.';
-    if (role === 'phd') return 'Find possible mentors, committee members and peers in your area. Save each one with a reason so you remember why.';
+    if (role === 'undergrad' || role === 'masters') return 'Find people on your topic and labs you might apply to.';
+    if (role === 'phd') return 'Find possible mentors, committee members and peers in your area.';
     if (role === 'academic') return 'Find peers in your field and students whose work you want to follow.';
-    if (role === 'industry') return 'Find researchers whose work maps to your product questions, and the case studies worth seeing.';
+    if (role === 'industry') return 'Find researchers whose work maps to your product questions.';
     return 'Find people by topic, institution or method, and save the ones you want to meet.';
   }
-  function slides() {
-    var list = [
-      ['program', 'Program', 'Build your day', 'Browse sessions by day, see what is happening now, and add sessions to <b>My plan</b>. Overlaps are flagged for you.'],
-      ['map', 'Map', 'Find your room', 'Every room name on the site opens the floor plan with that room highlighted.'],
-      ['people', 'People & Recommendations', 'Meet the right people', peopleLine(draft.role) + ' Recommendations use the interests you picked.'],
-      ['ask', 'Ask CHI', 'Ask anything', 'The button in the bottom-right corner answers questions about sessions, rooms and accessibility.']
+  // name, href, title, one line. The People line depends on the role picked in step 2.
+  function features() {
+    return [
+      ['program', 'program/', 'Program', 'Browse sessions by day and add them to My plan. Overlaps are flagged.'],
+      ['map', 'map/', 'Map', 'Click any room name on the site to see it on the floor plan.'],
+      ['people', 'people/', 'People and Recommendations', peopleLine(draft.role)],
+      ['ask', null, 'Ask CHI', 'The button in the bottom-right corner answers questions about sessions, rooms and access.']
     ];
-    if (draft.firstTime) list.push(['star', 'First CHI?', 'A few tips', '<ul><li>Pick up your badge at Registration in the P0 Entrance Hall.</li><li>Plan one or two sessions per slot, not every slot. Breaks are where people meet.</li><li>Quiet room, childcare and access details are on <b>Accessibility</b>.</li>' + (draft.role === 'phd' ? '<li>Doctoral Consortium sessions are a good place to meet other PhD students.</li>' : '') + '</ul>']);
-    return list;
   }
+  function tips() {
+    var t = ['Pick up your badge at Registration in the P0 Entrance Hall.', 'Plan one or two sessions per slot. Breaks are where people meet.', 'Quiet room, childcare and access details are on the Accessibility page.'];
+    if (draft.role === 'phd') t.push('Doctoral Consortium sessions are a good place to meet other PhD students.');
+    return t;
+  }
+  var PAGE_NAME = { 'program/': 'Program', 'map/': 'Map', 'people/': 'People', 'my/': 'My', 'awards/': 'Awards', 'accessibility/': 'Accessibility' };
 
   function progress(n) { return '<div class="progress" aria-hidden="true">' + [1, 2, 3].map(function (i) { return '<span' + (i <= n ? ' class="on"' : '') + '></span>'; }).join('') + '</div>'; }
 
@@ -215,12 +222,15 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
         '<div class="actions"><button class="ghost" type="button" data-back>← Back</button><button class="btn" type="button" id="finish">' + (EDIT ? 'Save' : 'Finish') + '</button></div>' +
         (EDIT ? '<a class="reset" href="#" id="reset">Reset demo (clear profile and show this page on next visit)</a>' : '');
     } else {
-      var all = slides(), k = step - 4, sl = all[k], last = k === all.length - 1;
-      html = '<p class="eyebrow">You’re all set, ' + esc(draft.name.trim().split(/\s+/)[0]) + ' · ' + (k + 1) + ' of ' + all.length + '</p><h1 style="margin-bottom:24px">Here’s what you can do</h1>' +
-        '<section class="tour" aria-roledescription="slide" aria-label="' + (k + 1) + ' of ' + all.length + '"><div class="icon">' + svg(sl[0]) + '</div><div><p class="eyebrow">' + esc(sl[1]) + '</p><h2>' + esc(sl[2]) + '</h2>' + (sl[3].indexOf('<ul>') === 0 ? sl[3] : '<p>' + sl[3] + '</p>') + '</div></section>' +
-        '<div class="actions"><div class="dots" aria-hidden="true">' + all.map(function (_, i) { return '<span' + (i === k ? ' class="on"' : '') + '></span>'; }).join('') + '</div>' +
-        '<div style="display:flex;gap:16px;align-items:center">' + (k > 0 ? '<button class="ghost" type="button" data-back>← Back</button>' : '<button class="ghost" type="button" id="endTour">Skip tour</button>') +
-        '<button class="btn" type="button" id="nextSlide">' + (last ? 'Start exploring →' : 'Next →') + '</button></div></div>';
+      var dest = PAGE_NAME[next.split(/[?#]/)[0]] || 'Program';
+      html = '<h1 class="done-h">You’re set, ' + esc(draft.name.trim().split(/\s+/)[0]) + '.</h1>' +
+        '<p class="lede">Here’s where things are. Everything you picked is saved, and you can change it from your name in the sidebar.</p>' +
+        '<ul class="feats">' + features().map(function (f) {
+          var inner = '<span class="ficon">' + svg(f[0]) + '</span><span class="ftext"><b>' + esc(f[2]) + '</b><span>' + esc(f[3]) + '</span></span>';
+          return '<li>' + (f[1] ? '<a href="' + ROOT + f[1] + '">' + inner + '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>' : '<div>' + inner + '</div>') + '</li>';
+        }).join('') + '</ul>' +
+        (draft.firstTime ? '<div class="tips"><b>First time at CHI</b><ul>' + tips().map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '') +
+        '<div class="actions"><button class="ghost" type="button" data-back>Edit answers</button><button class="btn" type="button" id="goNext">Go to ' + esc(dest) + '</button></div>';
     }
     view.innerHTML = html;
     if (step === 3) syncInterests();
@@ -264,8 +274,7 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
       syncInterests(); return;
     }
     if (t.id === 'finish') { save(); if (EDIT) { leave(); return; } step = 4; render(); return; }
-    if (t.id === 'nextSlide') { if (step - 4 === slides().length - 1) leave(); else { step += 1; render(); } return; }
-    if (t.id === 'endTour') { leave(); return; }
+    if (t.id === 'goNext') { leave(); return; }
     if (t.id === 'reset') {
       e.preventDefault();
       try { localStorage.removeItem(STORE.KEYS.profile); localStorage.removeItem(STORE.KEYS.welcome); } catch (err) { /* ignore */ }
