@@ -34,61 +34,58 @@
 .tabs button[aria-selected="true"] span { color: var(--accent); background: var(--accent-soft); }
 .panel { padding: 4px 0 0; }
 .panel-foot { margin-top: 14px; font-size: 14px; }
-.panel-foot a, .interests a { color: var(--accent); font-weight: 700; }
+.panel-foot a { color: var(--accent); font-weight: 700; }
 
-.day { margin: 20px 0 6px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+/* One row system for all three tabs:
+   [lead 136px: time or role] [mark 44px: timeline dot or avatar] [content: title + one meta line] [× 32px] */
+.day { margin: 22px 0 4px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.panel > .rows:first-child { margin-top: 8px; }
 .rows { margin: 0; padding: 0; list-style: none; }
-.row { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 10px; border-bottom: 1px solid var(--soft); }
+.row { display: grid; grid-template-columns: 136px 44px minmax(0, 1fr) 32px; column-gap: 16px; align-items: center; min-height: 76px; padding: 14px 4px; border-bottom: 1px solid var(--soft); }
 .row:last-child { border-bottom: 0; }
-.tl .row { grid-template-columns: 140px 16px minmax(0, 1fr) auto; }
-.dot { position: relative; align-self: stretch; }
-.dot::before { content: ""; position: absolute; left: 7px; top: -12px; bottom: -12px; width: 2px; background: var(--soft); }
-.tl .row:first-child .dot::before { top: 50%; }
-.tl .row:last-child .dot::before { bottom: 50%; }
-.tl .row:only-child .dot::before { display: none; }
-.dot::after { content: ""; position: absolute; left: 1px; top: 50%; width: 10px; height: 10px; margin-top: -7px; border: 2px solid var(--accent); border-radius: 50%; background: #fff; }
-.row.is-past { color: var(--muted); }
-.row.is-past a.title { color: var(--muted); }
+.row .t { font: 700 14px/1.2 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row a.title { color: var(--ink); font-weight: 600; font-size: 15px; line-height: 1.3; text-decoration: none; }
+.row a.title:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.row .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 5px; color: var(--muted); font-size: 13px; }
+.row .meta a { color: var(--accent); font-weight: 600; }
+.row .note { margin-top: 5px; color: var(--ink); font-size: 13px; }
+.row .aff { margin-left: 8px; color: var(--muted); font-size: 13px; }
+
+.mark { position: relative; align-self: stretch; display: grid; place-items: center; }
+.dot::before { content: ""; position: absolute; left: 50%; top: -14px; bottom: -14px; width: 2px; margin-left: -1px; background: var(--soft); }
+.rows .row:first-child .dot::before { top: 50%; }
+.rows .row:last-child .dot::before { bottom: 50%; }
+.rows .row:only-child .dot::before { display: none; }
+.dot::after { content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: 14px; height: 14px; border: 2px solid var(--accent); border-radius: 50%; background: var(--paper); }
+.row.is-past, .row.is-past a.title { color: var(--muted); }
 .row.is-past .dot::after { border-color: #b9b8b1; background: #b9b8b1; }
 .row.is-live .dot::after { border-color: var(--deep); background: var(--lime); }
 .row.is-next .dot::after { background: var(--accent); }
+.row.is-clash .t { color: var(--rust); }
+.avatar { width: 44px; height: 44px; overflow: hidden; border-radius: 50%; }
+.avatar svg { display: block; width: 100%; height: 100%; }
+
+.badge, .ptag { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; line-height: 1.4; }
 .badge.state { color: var(--muted); background: var(--soft); }
 .badge.now { color: var(--deep); background: var(--lime); }
 .badge.next { color: #fff; background: var(--accent); }
-.row.person-row { grid-template-columns: 48px minmax(0, 1fr) auto; align-items: start; padding-top: 16px; padding-bottom: 16px; }
-.avatar { width: 48px; height: 48px; overflow: hidden; border-radius: 50%; }
-.avatar svg { display: block; width: 100%; height: 100%; }
-.row .aff { margin-left: 8px; color: var(--muted); font-size: 13px; }
-.ptags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.ptag { padding: 3px 8px; border-radius: 5px; color: var(--accent); background: var(--accent-soft); font-size: 11px; font-weight: 700; }
-.ptag.role { color: #245345; background: #eef3f0; border: 1px solid var(--accent-soft); }
-.person-row .remove { align-self: center; }
-.row.is-clash .t { color: var(--rust); }
-.row .t { font: 700 14px/1.2 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.row a.title { color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
-.row a.title:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.row .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; color: var(--muted); font-size: 13px; }
-.row .meta a { color: var(--accent); font-weight: 600; }
-.badge { padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; }
 .badge.award { color: var(--rust); background: var(--rust-soft); }
 .badge.clash { color: #fff; background: var(--rust); }
+.ptag { color: var(--accent); background: var(--accent-soft); }
 .remove { width: 32px; height: 32px; border: 0; border-radius: 50%; color: var(--muted); background: transparent; font: 400 20px/1 var(--sans); cursor: pointer; }
 .remove:hover, .remove:focus-visible { color: var(--ink); background: var(--line); }
 .empty { margin: 18px 0 0; padding: 22px; border: 1px dashed #c7c6bf; color: var(--muted); line-height: 1.55; }
 .empty a { color: var(--accent); font-weight: 700; }
-.row .note { margin-top: 4px; color: var(--ink); font-size: 13px; }
-.interests { margin-top: 40px; color: var(--muted); font-size: 14px; }
-.interests b { color: var(--ink); }
 @media (max-width: 760px) {
   .my { width: calc(100% - 32px); padding-top: 28px; }
   .next { flex-wrap: wrap; }
   .next .what { flex-basis: 100%; white-space: normal; }
-  .row { grid-template-columns: 1fr auto; gap: 4px 12px; }
-  .row .t { grid-column: 1 / -1; }
-  .row.person-row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; }
-  .avatar { width: 40px; height: 40px; }
-  .tl .row { grid-template-columns: 1fr auto; }
-  .dot { display: none; }
+  .row { grid-template-columns: 36px minmax(0, 1fr) 32px; column-gap: 12px; min-height: 0; }
+  .row .t { grid-column: 2; grid-row: 1; margin-bottom: 2px; }
+  .row .mark { grid-column: 1; grid-row: 1 / span 2; }
+  .row > div:not(.mark) { grid-column: 2; }
+  .row .remove { grid-column: 3; grid-row: 1 / span 2; }
+  .avatar { width: 36px; height: 36px; }
 }
 </style>
 </head>
@@ -199,10 +196,10 @@
       var days = [];
       plan.forEach(function (i) { if (days.indexOf(i.date) < 0) days.push(i.date); });
       days.forEach(function (d) {
-        html += '<h3 class="day">' + (d === '9999' ? 'Not scheduled yet' : esc(dayLong(d)) + (d === CHI.now.date ? ' · Today' : '')) + '</h3><ul class="rows tl">';
+        html += '<h3 class="day">' + (d === '9999' ? 'Not scheduled yet' : esc(dayLong(d)) + (d === CHI.now.date ? ' · Today' : '')) + '</h3><ul class="rows">';
         plan.filter(function (i) { return i.date === d; }).forEach(function (i) {
           var st = state(i, next);
-          html += '<li class="row' + (i.clash && st !== 'past' ? ' is-clash' : '') + (st ? ' is-' + st : '') + '"><span class="t">' + esc(range(i)) + '</span><span class="dot" aria-hidden="true"></span>' +
+          html += '<li class="row' + (i.clash && st !== 'past' ? ' is-clash' : '') + (st ? ' is-' + st : '') + '"><span class="t">' + esc(range(i)) + '</span><span class="mark dot" aria-hidden="true"></span>' +
             '<div><a class="title" href="' + i.href + '">' + esc(i.title) + '</a><div class="meta">' +
             (st === 'past' ? '<span class="badge state">Ended</span>' : st === 'live' ? '<span class="badge now">Happening now</span>' : st === 'next' ? '<span class="badge next">Up next</span>' : '') + roomLink(i.room) +
             (i.kind === 'award' ? '<span class="badge award">Best Paper</span>' : '') +
@@ -214,23 +211,29 @@
       html += '<p class="panel-foot"><a href="../program/">Browse Program →</a></p>';
     } else if (tab === 'papers') {
       if (!papers.length) html += '<p class="empty">No saved papers. Use “Save paper” inside a session in <a href="../program/">Program</a>.</p>';
-      else html += '<ul class="rows">' + papers.map(function (id) {
-        var p = PAPERS[id], s = p.session;
-        return '<li class="row"><span class="t">' + esc(dayShort(s.date).replace(/,.*/, '')) + ' ' + esc(p.paper.startTime) + '</span>' +
-          '<div><a class="title" href="../program/?session=' + encodeURIComponent(s.id) + '">' + esc(p.paper.title) + '</a><div class="meta">' + roomLink(s.room) + '<span>in ' + esc(s.title) + '</span></div></div>' +
-          x('papers', id, p.paper.title) + '</li>';
-      }).join('') + '</ul>';
+      var pitems = papers.map(function (id) { var p = PAPERS[id]; return { id: id, p: p, date: p.session.date, start: to24(p.paper.startTime), end: to24(p.paper.endTime) }; })
+        .sort(function (a, b) { return (a.date + a.start).localeCompare(b.date + b.start); });
+      var pdays = [];
+      pitems.forEach(function (i) { if (pdays.indexOf(i.date) < 0) pdays.push(i.date); });
+      pdays.forEach(function (d) {
+        html += '<h3 class="day">' + esc(dayLong(d)) + (d === CHI.now.date ? ' · Today' : '') + '</h3><ul class="rows">' + pitems.filter(function (i) { return i.date === d; }).map(function (i) {
+          var s2 = i.p.session, st = state(i, null);
+          return '<li class="row' + (st ? ' is-' + st : '') + '"><span class="t">' + esc(clock(i.start)) + '</span><span class="mark dot" aria-hidden="true"></span>' +
+            '<div><a class="title" href="../program/?session=' + encodeURIComponent(s2.id) + '">' + esc(i.p.paper.title) + '</a><div class="meta">' +
+            (st === 'past' ? '<span class="badge state">Ended</span>' : st === 'live' ? '<span class="badge now">Happening now</span>' : '') +
+            roomLink(s2.room) + '<span>in ' + esc(s2.title) + '</span></div></div>' + x('papers', i.id, i.p.paper.title) + '</li>';
+        }).join('') + '</ul>';
+      });
       html += '<p class="panel-foot"><a href="../people/#recommendations">Find more in Recommendations →</a></p>';
     } else {
       if (!peopleIds.length) html += '<p class="empty">No saved people. On <a href="../people/">People</a>, use “Save with intention”.</p>';
       else html += '<ul class="rows">' + peopleIds.map(function (id) {
         var p = people[id] || {}, name = p.name || titleCase(id);
         var aff = p.affiliation && !/not listed/i.test(p.affiliation) ? p.affiliation : '';
-        var tags = (p.role ? '<span class="ptag role">' + esc(p.role) + '</span>' : '') + (p.topics || []).map(function (t) { return '<span class="ptag">' + esc(t) + '</span>'; }).join('');
-        return '<li class="row person-row">' + personAvatar({ id: id, name: name }) +
+        var tags = (p.topics || []).map(function (t) { return '<span class="ptag">' + esc(t) + '</span>'; }).join('');
+        return '<li class="row"><span class="t">' + esc(p.role || 'Saved') + '</span><span class="mark">' + personAvatar({ id: id, name: name }) + '</span>' +
           '<div><a class="title" href="../people/?person=' + encodeURIComponent(id) + '">' + esc(name) + '</a>' + (aff ? '<span class="aff">' + esc(aff) + '</span>' : '') +
-          (tags ? '<div class="ptags">' + tags + '</div>' : '') +
-          '<div class="meta">' + [p.intention, p.context].filter(Boolean).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('<span aria-hidden="true">·</span>') + '</div>' +
+          '<div class="meta">' + tags + (p.intention ? '<span>' + esc(p.intention) + '</span>' : '') + '</div>' +
           (p.note ? '<div class="note">“' + esc(p.note) + '”</div>' : '') + '</div>' + x('people', id, name) + '</li>';
       }).join('') + '</ul>';
       html += '<p class="panel-foot"><a href="../people/">Explore People →</a></p>';
@@ -258,6 +261,7 @@
     else STORE.write(list, STORE.read(list).filter(function (x) { return x !== id; }));
     window.CHIShell.toast('Removed.');
   });
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (/^(plan|papers|people)$/.test(h) && h !== tab) { tab = h; render(); } });
   window.addEventListener('chi-store', render);
   window.addEventListener('storage', render);
   window.addEventListener('pageshow', render);
