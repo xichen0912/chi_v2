@@ -13,6 +13,7 @@
 .my { width: min(960px, calc(100% - 64px)); margin: 0 auto; padding: 44px 0 96px; }
 .my h1 { margin: 0; font: 600 clamp(40px, 5vw, 60px)/1 var(--serif); letter-spacing: -.05em; }
 .my-lede { margin: 10px 0 24px; color: var(--muted); font-size: 15px; }
+.my-lede a { color: var(--accent); font-weight: 700; }
 
 .next { display: flex; align-items: center; gap: 16px; padding: 14px 14px 14px 22px; border-radius: 14px; color: var(--cream); background: var(--deep); }
 .next .lbl { color: var(--lime); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
@@ -93,7 +94,7 @@
 <script src="../shared/shell.js"></script>
 <main class="my" id="main" tabindex="-1">
   <h1>My</h1>
-  <p class="my-lede">Everything you saved on the site, in one place.</p>
+  <p class="my-lede" id="lede">Everything you saved on the site, in one place.</p>
   <div id="app"></div>
 </main>
 <script>
@@ -176,6 +177,10 @@
     var peopleIds = Object.keys(people);
     var now = CHI.now.date + CHI.now.time;
     var next = plan.filter(function (i) { return i.date + i.start >= now && i.date !== '9999'; })[0];
+    var me = STORE.profile(), lede = document.getElementById('lede');
+    lede.innerHTML = me
+      ? esc(me.name) + ' · ' + esc(STORE.profileLabel(me)) + ' · <a href="../welcome/?edit=1">Edit profile</a>'
+      : 'Everything you saved on the site, in one place. <a href="../welcome/?next=my%2F">Create your profile</a>';
     var html = '';
 
     if (next) {

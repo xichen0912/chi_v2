@@ -13,12 +13,14 @@
   var page = body.getAttribute('data-page') || '';
 
   /* ---------------- store ---------------- */
-  var KEYS = { plan: 'chi-plan', papers: 'chi-saved-papers', interests: 'chi-user-interests', awards: 'chi-award-plan', people: 'chi-people-saves' };
+  var KEYS = { plan: 'chi-plan', papers: 'chi-saved-papers', interests: 'chi-user-interests', awards: 'chi-award-plan', people: 'chi-people-saves', profile: 'chi-profile', welcome: 'chi-welcome' };
   var DEFAULTS = {
     plan: ['access-beyond-compliance', 'learning-together'],
     papers: ['ai-shared-control-paper-2', 'access-beyond-compliance-paper-2', 'creative-tools-paper-1', 'learning-together-paper-2', 'privacy-practice-paper-1'],
     awards: [],
     people: {},
+    profile: null,
+    welcome: null,
     interests: { primary: 'Human-AI Interaction', explore: ['Accessibility', 'Design Tools', 'Critical Design'] }
   };
   function read(name) {
@@ -48,7 +50,26 @@
   function myCount() {
     return read('plan').length + read('papers').length + read('awards').length + Object.keys(read('people') || {}).length;
   }
-  window.CHIStore = { KEYS: KEYS, read: read, write: write, toggle: toggle, interests: interests, myCount: myCount, root: ROOT };
+  // Who the attendee is (set on welcome/). role is one of ROLES; welcome is 'done' or 'skipped'.
+  var ROLES = {
+    undergrad: 'Undergraduate student', masters: "Master's student", phd: 'PhD student',
+    academic: 'Academic', industry: 'Industry', other: 'Attendee'
+  };
+  function profile() { var p = read('profile'); return p && p.name ? p : null; }
+  function profileLabel(p) {
+    p = p || profile(); if (!p) return '';
+    return [ROLES[p.role] || '', p.firstTime ? 'First CHI' : '', p.presenting ? 'Presenting' : ''].filter(Boolean).join(' · ');
+  }
+  window.CHIStore = { KEYS: KEYS, read: read, write: write, toggle: toggle, interests: interests, myCount: myCount, root: ROOT,
+    ROLES: ROLES, profile: profile, profileLabel: profileLabel };
+
+  /* ---------------- first visit → welcome ---------------- */
+  if (page === 'welcome') { window.CHIShell = { root: ROOT, page: page }; return; }
+  if (!profile() && !read('welcome')) {
+    var here = location.pathname.slice(new URL(ROOT).pathname.length) + location.search + location.hash;
+    location.replace(ROOT + 'welcome/?next=' + encodeURIComponent(here));
+    return;
+  }
 
   /* ---------------- sidebar ---------------- */
   var I = {
@@ -81,7 +102,8 @@
   side.innerHTML = brand +
     '<ul class="chi-nav">' + ITEMS.map(function (it) { return link(it); }).join('') + '</ul>' +
     '<div class="chi-sep"></div>' +
-    '<ul class="chi-nav">' + link(['my', 'My', 'my/'], true) + '</ul>';
+    '<ul class="chi-nav">' + link(['my', 'My', 'my/'], true) + '</ul>' +
+    '<div id="chiMe" class="chi-me"></div>';
 
   var skip = document.createElement('a');
   skip.className = 'chi-skip';
@@ -116,6 +138,18 @@
     });
   }
   setActive(page === 'people' && location.hash === '#recommendations' ? 'recommendations' : page);
+
+  function refreshMe() {
+    var el = document.getElementById('chiMe'), p = profile(); if (!el) return;
+    var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    el.innerHTML = p
+      ? '<a href="' + ROOT + 'welcome/?edit=1"><span class="chi-me-initials" aria-hidden="true">' + esc(p.name.trim().split(/\s+/).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase()) + '</span>' +
+        '<span><b>' + esc(p.name) + '</b><small>' + esc(ROLES[p.role] || 'Edit profile') + '</small></span></a>'
+      : '<a class="chi-me-signup" href="' + ROOT + 'welcome/?next=' + encodeURIComponent(location.pathname.slice(new URL(ROOT).pathname.length)) + '"><b>Create your profile</b><small>Personalise Program and People</small></a>';
+  }
+  refreshMe();
+  window.addEventListener('chi-store', refreshMe);
+  window.addEventListener('pageshow', refreshMe);
 
   function refreshCount() { var el = document.getElementById('chiMyCount'); if (el) el.textContent = String(myCount()); }
   refreshCount();
