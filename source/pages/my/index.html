@@ -24,15 +24,15 @@
 .next .go { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 16px; border-radius: 99px; color: var(--deep); background: var(--lime); font: 700 13px/1 var(--serif); text-decoration: none; }
 .next.is-empty .lbl { color: #9bb0a8; }
 
-.box { margin-top: 24px; border: 1px solid var(--line); background: #fff; }
-.tabs { display: flex; gap: 8px; padding: 0 24px; border-bottom: 1px solid var(--line); }
+.box { margin-top: 28px; }
+.tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); }
 .tabs button { position: relative; padding: 18px 8px 16px; border: 0; color: var(--muted); background: transparent; font: 700 15px/1 var(--serif); cursor: pointer; }
 .tabs button span { margin-left: 6px; padding: 2px 7px; border-radius: 99px; background: var(--soft); color: var(--muted); font: 700 11px/1.4 var(--sans); }
 .tabs button:hover { color: var(--ink); }
 .tabs button[aria-selected="true"] { color: var(--accent); }
 .tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
 .tabs button[aria-selected="true"] span { color: var(--accent); background: var(--accent-soft); }
-.panel { padding: 4px 24px 22px; }
+.panel { padding: 4px 0 0; }
 .panel-foot { margin-top: 14px; font-size: 14px; }
 .panel-foot a, .interests a { color: var(--accent); font-weight: 700; }
 
@@ -81,7 +81,6 @@
   .row.person-row { grid-template-columns: 1fr auto; }
   .tl .row { grid-template-columns: 1fr auto; }
   .dot { display: none; }
-  .tabs, .panel { padding-left: 14px; padding-right: 14px; }
 }
 </style>
 </head>
