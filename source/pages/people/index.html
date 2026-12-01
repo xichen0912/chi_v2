@@ -1907,7 +1907,7 @@ $("#bulkSaveForm").addEventListener("submit", event => {
     if (state.saved[person.id]) return;
     state.saved[person.id] = {
       intention: "Added from multi-select", otherReason: "", context: state.view === "recommendations" || state.view === "people-related" ? "Recommendations" : "People directory", note: "",
-      savedAt: new Date().toISOString(), name: person.name, affiliation: person.affiliation
+      savedAt: new Date().toISOString(), name: person.name, affiliation: person.affiliation, role: person.role, topics: person.topics.slice()
     };
   });
   persistSaves();
@@ -1922,7 +1922,7 @@ $("#saveForm").addEventListener("submit", event => {
   event.preventDefault();
   const person = state.activePerson; const intention = $("input[name='intention']:checked")?.value; const context = $("#contextSelect").value;
   const otherReason = intention === "Other" ? $("#otherReason").value.trim() : "";
-  state.saved[person.id] = { intention, otherReason, context, note: $("#privateNote").value.trim(), savedAt: new Date().toISOString(), name: person.name, affiliation: person.affiliation };
+  state.saved[person.id] = { intention, otherReason, context, note: $("#privateNote").value.trim(), savedAt: new Date().toISOString(), name: person.name, affiliation: person.affiliation, role: person.role, topics: person.topics.slice() };
   persistSaves(); saveDialog.close(); showToast(`${person.name} saved with context.`);
 });
 $("#clearSelection").addEventListener("click", () => { state.selected.clear(); renderSelectionSurface(); updateCompareBar(); });
@@ -1995,6 +1995,17 @@ function openAuthor(name) {
   const person = people.find(p => p.author === clean || p.name === name || p.id === name);
   if (state.view !== "people") setView("people", false);
   person ? openDrawer(person) : openAuthor(clean);
+})();
+
+// Older saves have no role or topics; fill them in so My can show the same tags.
+(function backfillSaves() {
+  let changed = false;
+  Object.keys(state.saved).forEach(id => {
+    const entry = state.saved[id], person = people.find(p => p.id === id);
+    if (!person || (entry.role && entry.topics)) return;
+    entry.role = person.role; entry.topics = person.topics.slice(); changed = true;
+  });
+  if (changed) STORE.write("people", state.saved);
 })();
 
 // Plan or saves changed on another page (or in Ask CHI): refresh the parts that depend on them.
