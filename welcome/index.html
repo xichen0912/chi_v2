@@ -69,13 +69,6 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
 .chip[aria-pressed="true"] { border-color: var(--accent); color: #fff; background: var(--accent); }
 .chip[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .chip[aria-disabled="true"]:hover { border-color: var(--line); }
-.main-pick { min-height: 74px; margin-top: 18px; }
-.main-label { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
-.main-label span { color: var(--muted); font-weight: 400; }
-.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 10px; background: var(--soft); }
-.seg button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 7px; color: var(--muted); background: transparent; font: 600 13px/1 var(--sans); cursor: pointer; }
-.seg button:hover { color: var(--ink); }
-.seg button[aria-checked="true"] { color: var(--ink); background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .hint { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
 
 .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px; }
@@ -150,7 +143,6 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
     firstTime: !!old.firstTime, presenting: !!old.presenting,
     interests: old.name ? [interestsNow.primary].concat(interestsNow.explore || []).filter(Boolean) : []
   };
-  draft.main = draft.interests[0] || '';
   var step = 1;
 
   var STUDENT = [['undergrad', 'Undergraduate', 'Bachelor’s student'], ['masters', 'Master’s', 'MS, MDes, MA, MPhil'], ['phd', 'PhD', 'Doctoral student or candidate']];
@@ -193,12 +185,6 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
       b.setAttribute('aria-disabled', String(full && !on));
     });
     document.getElementById('count').textContent = n ? n + ' of 4 selected' + (full ? ' · unselect one to pick another' : '') : 'Nothing selected yet';
-    if (draft.interests.indexOf(draft.main) < 0) draft.main = draft.interests[0] || '';
-    var mp = document.getElementById('mainPick');
-    mp.innerHTML = n > 1
-      ? '<p class="main-label">Which one matters most? <span>Program and Recommendations start from it.</span></p><div class="seg" role="radiogroup" aria-label="Main interest">' +
-        draft.interests.map(function (t, i) { return '<button type="button" role="radio" data-main="' + esc(t) + '" aria-checked="' + (t === draft.main) + '">' + esc(t) + '</button>'; }).join('') + '</div>'
-      : '';
     document.getElementById('finish').disabled = !n;
   }
 
@@ -222,11 +208,10 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
         '<div class="actions"><button class="ghost" type="button" data-back>← Back</button><button class="btn" type="submit" id="go"' + (draft.role ? '' : ' disabled') + '>Continue →</button></div></form>';
     } else if (step === 3) {
       html = progress(3) + '<p class="eyebrow">Step 3 of 3</p><h1>What are you interested in?</h1>' +
-        '<p class="lede">Pick up to 4 topics.</p>' +
+        '<p class="lede">Pick up to 4 topics. You can change them anytime from Interests on Program or People.</p>' +
         '<div class="chips" role="group" aria-label="Interests">' + CHI.availableInterests.map(function (t) {
           return '<button class="chip" type="button" data-int="' + esc(t) + '" aria-pressed="false">' + esc(t) + '</button>';
         }).join('') + '</div><p class="hint" id="count"></p>' +
-        '<div class="main-pick" id="mainPick"></div>' +
         '<div class="actions"><button class="ghost" type="button" data-back>← Back</button><button class="btn" type="button" id="finish">' + (EDIT ? 'Save' : 'Finish') + '</button></div>' +
         (EDIT ? '<a class="reset" href="#" id="reset">Reset demo (clear profile and show this page on next visit)</a>' : '');
     } else {
@@ -251,7 +236,7 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
 
   function save() {
     STORE.write('profile', { name: draft.name.trim(), email: draft.email.trim(), role: draft.role, firstTime: draft.firstTime, presenting: draft.presenting, updatedAt: new Date().toISOString() });
-    var main = draft.interests.indexOf(draft.main) >= 0 ? draft.main : draft.interests[0];
+    var main = draft.interests[0];
     STORE.write('interests', { primary: main, explore: draft.interests.filter(function (x) { return x !== main; }) });
     try { localStorage.setItem(STORE.KEYS.welcome, JSON.stringify('done')); } catch (e) { /* ignore */ }
   }
@@ -277,11 +262,6 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
       var v = t.getAttribute('data-int'), i = draft.interests.indexOf(v);
       if (i >= 0) draft.interests.splice(i, 1); else if (draft.interests.length < 4) draft.interests.push(v); else return;
       syncInterests(); return;
-    }
-    if (t.hasAttribute('data-main')) {
-      var m = t.getAttribute('data-main');
-      draft.main = m;
-      syncInterests(); var again = view.querySelector('[data-main="' + m.replace(/"/g, '\\"') + '"]'); if (again) again.focus(); return;
     }
     if (t.id === 'finish') { save(); if (EDIT) { leave(); return; } step = 4; render(); return; }
     if (t.id === 'nextSlide') { if (step - 4 === slides().length - 1) leave(); else { step += 1; render(); } return; }
