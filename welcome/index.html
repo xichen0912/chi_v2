@@ -10,14 +10,32 @@
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; font-family: var(--sans); color: var(--ink); background: var(--paper); }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(640px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 0; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
-.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: var(--deep); background: var(--lime); font: 800 12px/1 var(--serif); }
-.brand b { font: 800 16px/1 var(--serif); letter-spacing: -.03em; }
+.shell { display: grid; grid-template-columns: minmax(340px, 38%) minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; padding: 40px 48px; color: var(--cream); background: radial-gradient(120% 90% at 0% 0%, var(--deep-2), var(--deep) 65%); }
+.brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--deep); background: var(--lime); font: 800 13px/1 var(--serif); }
+.brand b { display: block; font: 800 18px/1 var(--serif); letter-spacing: -.03em; }
+.brand small { display: block; margin-top: 4px; color: #9bb0a8; font-size: 12px; }
+.side h2 { margin: auto 0 0; font: 700 clamp(34px, 3.6vw, 52px)/1.02 var(--serif); letter-spacing: -.05em; }
+.side h2 em { color: var(--lime); font-style: normal; }
+.side-sub { margin: 14px 0 36px; max-width: 340px; color: #9bb0a8; font-size: 15px; line-height: 1.5; }
+.steps { display: grid; gap: 4px; margin: 0 0 auto; padding: 0; list-style: none; counter-reset: s; }
+.steps li { display: flex; align-items: center; gap: 12px; padding: 9px 0; color: #7f948c; font-size: 15px; font-weight: 600; counter-increment: s; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; flex: none; border: 1.5px solid #3b5249; border-radius: 50%; font: 700 12px/1 var(--serif); }
+.steps li.done { color: #c8d3ce; }
+.steps li.done::before { content: "✓"; border-color: var(--accent); color: var(--lime); background: var(--accent); }
+.steps li.on { color: #fff; }
+.steps li.on::before { border-color: var(--lime); color: var(--deep); background: var(--lime); }
+.side-foot { margin-top: 36px; color: #7f948c; font-size: 12.5px; line-height: 1.5; }
+
+.pane { display: flex; flex-direction: column; min-width: 0; }
+.top { display: flex; justify-content: flex-end; padding: 28px 48px 0; }
+.top .brand { display: none; color: var(--ink); }
 .skip { border: 0; color: var(--muted); background: none; font: 600 14px/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .skip:hover { color: var(--ink); }
-
-main { width: min(640px, calc(100% - 40px)); margin: 0 auto; padding: 44px 0 80px; }
+main { flex: 1; display: flex; align-items: center; padding: 24px 48px 64px; }
+#view { width: 100%; max-width: 620px; margin: 0 auto; }
+@media (min-width: 901px) { .progress { display: none !important; } }
 .progress { display: flex; gap: 6px; margin-bottom: 26px; }
 .progress span { flex: 1; height: 4px; border-radius: 99px; background: var(--soft); }
 .progress span.on { background: var(--accent); }
@@ -72,6 +90,14 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
 .dots span.on { background: var(--accent); }
 .reset { display: block; margin-top: 40px; color: var(--muted); font-size: 12.5px; }
 
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .side { display: none; }
+  .top { justify-content: space-between; padding: 24px 20px 0; }
+  .top .brand { display: flex; }
+  .top .brand small { display: none; }
+  main { align-items: flex-start; padding: 32px 20px 64px; }
+}
 @media (max-width: 640px) {
   .cards { grid-template-columns: 1fr 1fr; }
   .tour { grid-template-columns: 1fr; padding: 24px; }
@@ -82,11 +108,22 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
 </head>
 <body data-page="welcome">
 <script src="../shared/shell.js"></script>
-<header class="top">
-  <a class="brand" href="../program/"><span class="brand-mark" aria-hidden="true">CHI</span><b>CHI 2027</b></a>
-  <button class="skip" type="button" id="skip">Skip for now</button>
-</header>
-<main id="main"><div id="view" aria-live="polite"></div></main>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="../program/"><span class="brand-mark" aria-hidden="true">CHI</span><span><b>CHI 2027</b><small>Pittsburgh · May 10–14</small></span></a>
+    <h2>Make CHI <em>yours.</em></h2>
+    <p class="side-sub">Tell us a little about you. We’ll shape your plan, recommendations and the people worth meeting.</p>
+    <ol class="steps" id="steps"><li>About you</li><li>Your role</li><li>Interests</li><li>Quick tour</li></ol>
+    <p class="side-foot">This is not conference registration. Your profile stays in this browser.</p>
+  </aside>
+  <div class="pane">
+    <header class="top">
+      <a class="brand" href="../program/"><span class="brand-mark" aria-hidden="true">CHI</span><span><b>CHI 2027</b><small>Pittsburgh · May 10–14</small></span></a>
+      <button class="skip" type="button" id="skip">Skip for now</button>
+    </header>
+    <main id="main"><div id="view" aria-live="polite"></div></main>
+  </div>
+</div>
 <script>
 (function () {
   'use strict';
@@ -142,7 +179,7 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
     var html = '';
     if (step === 1) {
       html = progress(1) + '<p class="eyebrow">Step 1 of 3</p><h1>' + (EDIT ? 'Your profile' : 'Welcome to CHI 2027') + '</h1>' +
-        '<p class="lede">Takes about 30 seconds. This sets up your plan, recommendations and People suggestions. It is not conference registration.</p>' +
+        '<p class="lede">Takes about 30 seconds. You can change everything later.</p>' +
         '<form id="f" novalidate><label class="field">Name<input type="text" id="name" autocomplete="name" value="' + esc(draft.name) + '" required></label>' +
         '<p class="err" id="nameErr" hidden>Please enter your name.</p>' +
         '<label class="field">Email <span>(optional, to keep your plan across devices)</span><input type="email" id="email" autocomplete="email" value="' + esc(draft.email) + '"></label>' +
@@ -174,6 +211,12 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
         '<button class="btn" type="button" id="nextSlide">' + (last ? 'Start exploring →' : 'Next →') + '</button></div></div>';
     }
     view.innerHTML = html;
+    var cur = Math.min(step, 4);
+    document.querySelectorAll('#steps li').forEach(function (li, i) {
+      li.className = i + 1 < cur ? 'done' : i + 1 === cur ? 'on' : '';
+      if (i + 1 === cur) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    document.getElementById('steps').hidden = false;
     document.getElementById('skip').hidden = step >= 4 || EDIT;
     var h = view.querySelector('h1'); if (h && step > 1) { h.setAttribute('tabindex', '-1'); h.focus(); }
   }
