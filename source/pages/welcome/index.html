@@ -78,23 +78,8 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
 .ghost { border: 0; color: var(--ink); background: none; font: 600 14px/1 var(--sans); cursor: pointer; }
 .ghost:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* get started */
-.done-h { margin: 0; font: 700 clamp(30px, 4vw, 42px)/1.08 var(--serif); letter-spacing: -.04em; }
-.feats { margin: 4px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.feats li { border-bottom: 1px solid var(--line); }
-.feats a, .feats li > div { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; gap: 16px; align-items: center; padding: 16px 4px; color: inherit; text-decoration: none; }
-.feats a:hover b { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.feats a:hover .chev { color: var(--accent); transform: translateX(2px); }
-.ficon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--accent); background: var(--accent-soft); }
-.ficon svg { width: 22px; height: 22px; }
-.ftext b { display: block; font: 700 16px/1.25 var(--serif); }
-.ftext span { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.chev { width: 18px; height: 18px; color: #9a9a93; transition: transform .15s ease, color .15s ease; }
-.tips { margin-top: 24px; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); }
-.tips b { font-size: 14px; }
-.tips ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
-.reset { display: block; margin-top: 40px; color: var(--muted); font-size: 12.5px; }
+.reset { margin-top: 40px; color: var(--muted); font-size: 12.5px; }
+.reset a { color: var(--accent); font-weight: 600; }
 
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }
@@ -116,7 +101,7 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
     <a class="brand" href="../program/"><span class="brand-mark" aria-hidden="true">CHI</span><span><b>CHI 2027</b><small>Pittsburgh · May 10–14</small></span></a>
     <h2>Make CHI <em>yours.</em></h2>
     <p class="side-sub">Tell us a little about you. We’ll shape your plan, recommendations and the people worth meeting.</p>
-    <ol class="steps" id="steps"><li>About you</li><li>Your role</li><li>Interests</li><li>Get started</li></ol>
+    <ol class="steps" id="steps"><li>About you</li><li>Your role</li><li>Interests</li></ol>
     <p class="side-foot">This is not conference registration. Your profile stays in this browser.</p>
   </aside>
   <div class="pane">
@@ -149,37 +134,6 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
 
   var STUDENT = [['undergrad', 'Undergraduate', 'Bachelor’s student'], ['masters', 'Master’s', 'MS, MDes, MA, MPhil'], ['phd', 'PhD', 'Doctoral student or candidate']];
   var OTHER = [['academic', 'Academic', 'Faculty, lecturer, postdoc, researcher'], ['industry', 'Industry', 'Designer, UX researcher, engineer, PM'], ['other', 'Other', 'Journalist, policy, educator, curious']];
-  var ICON = {
-    program: '<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
-    map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
-    people: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14c2 .7 3 2.8 3 6"/>',
-    ask: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
-    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'
-  };
-  var svg = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>'; };
-
-  function peopleLine(role) {
-    if (role === 'undergrad' || role === 'masters') return 'Find people on your topic and labs you might apply to.';
-    if (role === 'phd') return 'Find possible mentors, committee members and peers in your area.';
-    if (role === 'academic') return 'Find peers in your field and students whose work you want to follow.';
-    if (role === 'industry') return 'Find researchers whose work maps to your product questions.';
-    return 'Find people by topic, institution or method, and save the ones you want to meet.';
-  }
-  // name, href, title, one line. The People line depends on the role picked in step 2.
-  function features() {
-    return [
-      ['program', 'program/', 'Program', 'Browse sessions by day and add them to My plan. Overlaps are flagged.'],
-      ['map', 'map/', 'Map', 'Click any room name on the site to see it on the floor plan.'],
-      ['people', 'people/', 'People and Recommendations', peopleLine(draft.role)],
-      ['ask', null, 'Ask CHI', 'The button in the bottom-right corner answers questions about sessions, rooms and access.']
-    ];
-  }
-  function tips() {
-    var t = ['Pick up your badge at Registration in the P0 Entrance Hall.', 'Plan one or two sessions per slot. Breaks are where people meet.', 'Quiet room, childcare and access details are on the Accessibility page.'];
-    if (draft.role === 'phd') t.push('Doctoral Consortium sessions are a good place to meet other PhD students.');
-    return t;
-  }
-  var PAGE_NAME = { 'program/': 'Program', 'map/': 'Map', 'people/': 'People', 'my/': 'My', 'awards/': 'Awards', 'accessibility/': 'Accessibility' };
 
   function progress(n) { return '<div class="progress" aria-hidden="true">' + [1, 2, 3].map(function (i) { return '<span' + (i <= n ? ' class="on"' : '') + '></span>'; }).join('') + '</div>'; }
 
@@ -219,28 +173,18 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
         '<div class="chips" role="group" aria-label="Interests">' + CHI.availableInterests.map(function (t) {
           return '<button class="chip" type="button" data-int="' + esc(t) + '" aria-pressed="false">' + esc(t) + '</button>';
         }).join('') + '</div><p class="hint" id="count"></p>' +
-        '<div class="actions"><button class="ghost" type="button" data-back>← Back</button><button class="btn" type="button" id="finish">' + (EDIT ? 'Save' : 'Finish') + '</button></div>' +
-        (EDIT ? '<a class="reset" href="#" id="reset">Reset demo (clear profile and show this page on next visit)</a>' : '');
-    } else {
-      var dest = PAGE_NAME[next.split(/[?#]/)[0]] || 'Program';
-      html = '<h1 class="done-h">You’re set, ' + esc(draft.name.trim().split(/\s+/)[0]) + '.</h1>' +
-        '<p class="lede">Here’s where things are. Everything you picked is saved, and you can change it from your name in the sidebar.</p>' +
-        '<ul class="feats">' + features().map(function (f) {
-          var inner = '<span class="ficon">' + svg(f[0]) + '</span><span class="ftext"><b>' + esc(f[2]) + '</b><span>' + esc(f[3]) + '</span></span>';
-          return '<li>' + (f[1] ? '<a href="' + ROOT + f[1] + '">' + inner + '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>' : '<div>' + inner + '</div>') + '</li>';
-        }).join('') + '</ul>' +
-        (draft.firstTime ? '<div class="tips"><b>First time at CHI</b><ul>' + tips().map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' : '') +
-        '<div class="actions"><button class="ghost" type="button" data-back>Edit answers</button><button class="btn" type="button" id="goNext">Go to ' + esc(dest) + '</button></div>';
+        '<div class="actions"><button class="ghost" type="button" data-back>← Back</button><button class="btn" type="button" id="finish">' + (EDIT ? 'Save' : 'Finish and show me around') + '</button></div>' +
+        (EDIT ? '<p class="reset"><a href="' + ROOT + 'program/?tour=1">Replay the tour</a> · <a href="#" id="reset">Reset demo</a> (clear profile and show sign-up on next visit)</p>' : '');
     }
     view.innerHTML = html;
     if (step === 3) syncInterests();
-    var cur = Math.min(step, 4);
+    var cur = step;
     document.querySelectorAll('#steps li').forEach(function (li, i) {
       li.className = i + 1 < cur ? 'done' : i + 1 === cur ? 'on' : '';
       if (i + 1 === cur) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
     });
     document.getElementById('steps').hidden = false;
-    document.getElementById('skip').style.visibility = step >= 4 || EDIT ? 'hidden' : '';
+    document.getElementById('skip').style.visibility = EDIT ? 'hidden' : '';
     var h = view.querySelector('h1'); if (h && step > 1) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
 
@@ -273,8 +217,11 @@ input[type=text]:focus, input[type=email]:focus { outline: none; border-color: v
       if (i >= 0) draft.interests.splice(i, 1); else if (draft.interests.length < 4) draft.interests.push(v); else return;
       syncInterests(); return;
     }
-    if (t.id === 'finish') { save(); if (EDIT) { leave(); return; } step = 4; render(); return; }
-    if (t.id === 'goNext') { leave(); return; }
+    if (t.id === 'finish') {
+      save(); if (EDIT) { leave(); return; }
+      try { localStorage.setItem('chi-tour', JSON.stringify('pending')); } catch (err) { /* ignore */ }
+      location.href = ROOT + 'program/'; return;   // the tour runs on the real Program page
+    }
     if (t.id === 'reset') {
       e.preventDefault();
       try { localStorage.removeItem(STORE.KEYS.profile); localStorage.removeItem(STORE.KEYS.welcome); } catch (err) { /* ignore */ }
