@@ -177,7 +177,6 @@
     var papers = STORE.read('papers').filter(function (id) { return PAPERS[id]; });
     var people = STORE.read('people') || {};
     var peopleIds = Object.keys(people);
-    var interests = STORE.interests();
     var now = CHI.now.date + CHI.now.time;
     var next = plan.filter(function (i) { return i.date + i.start >= now && i.date !== '9999'; })[0];
     var html = '';
@@ -236,7 +235,7 @@
       }).join('') + '</ul>';
       html += '<p class="panel-foot"><a href="../people/">Explore People →</a></p>';
     }
-    html += '</section></div><p class="interests"><b>Interests:</b> ' + interests.map(esc).join(' · ') + ' &nbsp;<a href="../people/">Edit</a></p>';
+    html += '</section></div>';
 
     var focusTab = document.activeElement && document.activeElement.hasAttribute && document.activeElement.hasAttribute('data-tab');
     app.innerHTML = html;
