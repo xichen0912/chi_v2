@@ -36,6 +36,7 @@
 .day { margin: 18px 0 6px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .rows { margin: 0; padding: 0; list-style: none; }
 .row { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+.row.person-row { grid-template-columns: minmax(0, 1fr) auto; }
 .row.is-clash .t { color: var(--rust); }
 .row .t { font: 700 14px/1.2 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row a.title { color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
@@ -58,6 +59,7 @@
   .next .what { flex-basis: 100%; white-space: normal; }
   .row { grid-template-columns: 1fr auto; gap: 4px 12px; }
   .row .t { grid-column: 1 / -1; }
+  .row.person-row { grid-template-columns: 1fr auto; }
 }
 </style>
 </head>
@@ -160,9 +162,10 @@
       if (!peopleIds.length) html += '<p class="empty">No saved people. On <a href="../people/">People</a>, use “Save with intention”.</p>';
       else html += '<ul class="rows">' + peopleIds.map(function (id) {
         var p = people[id] || {}, name = p.name || titleCase(id);
-        return '<li class="row"><span class="t">' + esc(p.affiliation || '') + '</span>' +
+        var aff = p.affiliation && !/not listed/i.test(p.affiliation) ? p.affiliation : '';
+        return '<li class="row person-row">' +
           '<div><a class="title" href="../people/?person=' + encodeURIComponent(id) + '">' + esc(name) + '</a><div class="meta">' +
-          (p.intention ? '<span>' + esc(p.intention) + '</span>' : '') + (p.context ? '<span>· ' + esc(p.context) + '</span>' : '') + '</div>' +
+          [aff, p.intention, p.context].filter(Boolean).map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('<span aria-hidden="true">·</span>') + '</div>' +
           (p.note ? '<div class="note">“' + esc(p.note) + '”</div>' : '') + '</div>' + x('people', id, name) + '</li>';
       }).join('') + '</ul>';
       html += '<p class="panel-foot"><a href="../people/">Explore People →</a></p>';
